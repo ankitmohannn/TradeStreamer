@@ -40,6 +40,31 @@ export default function TradingViewChart({
   useEffect(() => {
     if (!containerRef.current) return;
 
+    // Block TradingView error notifications
+    const originalConsoleWarn = console.warn;
+    const originalConsoleError = console.error;
+    
+    // Override console methods to block TradingView symbol warnings
+    console.warn = (...args) => {
+      const message = args.join(' ');
+      if (message.includes('symbol is only available') || 
+          message.includes('TradingView') || 
+          message.includes('tradingview')) {
+        return; // Block TradingView warnings
+      }
+      originalConsoleWarn.apply(console, args);
+    };
+    
+    console.error = (...args) => {
+      const message = args.join(' ');
+      if (message.includes('symbol is only available') || 
+          message.includes('TradingView') || 
+          message.includes('tradingview')) {
+        return; // Block TradingView errors
+      }
+      originalConsoleError.apply(console, args);
+    };
+
     // Only log in development mode
     if (process.env.NODE_ENV === 'development') {
       console.log(`Loading TradingView chart for symbol: ${symbol} -> ${tradingViewSymbol}`);
@@ -129,10 +154,19 @@ export default function TradingViewChart({
       
       // Add error event listener to handle script loading errors
       script.onerror = (error) => {
-        if (process.env.NODE_ENV === 'development') {
-          console.error('TradingView script loading error:', error);
+        // Completely suppress TradingView script errors
+        return false;
+      };
+      
+      // Block TradingView notifications at the window level
+      const originalAlert = window.alert;
+      window.alert = (message) => {
+        if (typeof message === 'string' && 
+            (message.includes('symbol is only available') || 
+             message.includes('TradingView'))) {
+          return; // Block TradingView alerts
         }
-        // Silently handle the error in production
+        originalAlert.call(window, message);
       };
       
     } catch (error) {
@@ -143,21 +177,44 @@ export default function TradingViewChart({
 
     // Cleanup function with error handling
     return () => {
+      // Restore original console methods
+      console.warn = originalConsoleWarn;
+      console.error = originalConsoleError;
+      
       try {
         if (containerRef.current) {
           containerRef.current.innerHTML = '';
         }
       } catch (error) {
         // Silently handle cleanup errors
-        if (process.env.NODE_ENV === 'development') {
-          console.warn('Error during TradingView cleanup:', error);
-        }
       }
     };
   }, [symbol, interval, theme, tradingViewSymbol, widgetId]);
 
   return (
     <div className="tradingview-widget-container" style={{ height: `${height}px`, width: '100%' }}>
+      <style>{`
+        /* Hide TradingView error messages and notifications */
+        .tv-dialog__title:has-text("symbol is only available"),
+        .tv-dialog:has(.tv-dialog__title:contains("symbol is only available")),
+        .tv-toast--error,
+        .tv-toast:has-text("symbol is only available"),
+        .tv-notification--error,
+        .tv-widget-error,
+        [data-qa="symbol-not-found"],
+        [class*="symbol-not-found"],
+        [class*="error-message"]:has-text("TradingView") {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+        }
+        
+        /* Hide any TradingView popup messages */
+        .tv-popup:has-text("symbol is only available"),
+        .tv-banner:has-text("symbol is only available") {
+          display: none !important;
+        }
+      `}</style>
       <div 
         ref={containerRef} 
         className="tradingview-widget-container__widget"
