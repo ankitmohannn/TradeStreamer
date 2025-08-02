@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import type { PineScript } from "@shared/schema";
 
 interface PineScriptEditorProps {
   isOpen: boolean;
@@ -34,13 +35,16 @@ if (shortCondition)
 export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorProps) {
   const [name, setName] = useState("");
   const [assignedIndex, setAssignedIndex] = useState("");
+  const [timeframe, setTimeframe] = useState("15m");
+  const [broker, setBroker] = useState("dhan");
+  const [autoExecute, setAutoExecute] = useState(false);
   const [code, setCode] = useState(defaultScript);
   const [selectedScript, setSelectedScript] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // Fetch saved scripts
-  const { data: pineScripts = [] } = useQuery({
+  const { data: pineScripts = [] } = useQuery<PineScript[]>({
     queryKey: ["/api/pine-scripts"],
     enabled: isOpen,
   });
@@ -101,23 +105,26 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
     saveMutation.mutate({
       name: name.trim(),
       code: code.trim(),
-      assignedIndex: assignedIndex || null,
+      assignedIndex: assignedIndex === "none" ? null : assignedIndex,
       isActive: false,
     });
   };
 
   const handleLoadScript = (scriptId: string) => {
-    const script = pineScripts.find((s: any) => s.id === scriptId);
+    const script = pineScripts.find((s) => s.id === scriptId);
     if (script) {
       setName(script.name);
       setCode(script.code);
-      setAssignedIndex(script.assignedIndex || "");
+      setAssignedIndex(script.assignedIndex || "none");
     }
   };
 
   const handleReset = () => {
     setName("");
-    setAssignedIndex("");
+    setAssignedIndex("none");
+    setTimeframe("15m");
+    setBroker("dhan");
+    setAutoExecute(false);
     setCode(defaultScript);
     setSelectedScript("");
   };
@@ -157,13 +164,43 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
                     <SelectValue placeholder="Select Index" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     <SelectItem value="NIFTY50">NIFTY 50</SelectItem>
                     <SelectItem value="BANKNIFTY">BANKNIFTY</SelectItem>
                     <SelectItem value="SENSEX">SENSEX</SelectItem>
                     <SelectItem value="GOLD">GOLD</SelectItem>
                     <SelectItem value="BITCOIN">BITCOIN</SelectItem>
                     <SelectItem value="CRUDEOIL">CRUDE OIL</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex-1 min-w-36">
+                <Label htmlFor="timeframe">Timeframe</Label>
+                <Select value={timeframe} onValueChange={setTimeframe}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1m">1m</SelectItem>
+                    <SelectItem value="5m">5m</SelectItem>
+                    <SelectItem value="15m">15m</SelectItem>
+                    <SelectItem value="1h">1h</SelectItem>
+                    <SelectItem value="4h">4h</SelectItem>
+                    <SelectItem value="1d">1d</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex-1 min-w-36">
+                <Label htmlFor="broker">Broker</Label>
+                <Select value={broker} onValueChange={setBroker}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dhan">Dhan</SelectItem>
+                    <SelectItem value="groww">Groww</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -177,7 +214,7 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
                     <SelectValue placeholder="Load Saved" />
                   </SelectTrigger>
                   <SelectContent>
-                    {pineScripts.map((script: any) => (
+                    {pineScripts.map((script) => (
                       <SelectItem key={script.id} value={script.id}>
                         {script.name}
                       </SelectItem>
@@ -207,19 +244,45 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
               />
             </div>
             
-            {/* Webhook Info */}
-            <div className="bg-slate-50 p-4 rounded-lg">
-              <div className="flex justify-between items-center">
-                <div className="text-sm text-slate-600">
-                  <strong>Webhook URL:</strong>
-                  <br />
-                  <code className="bg-slate-200 px-2 py-1 rounded text-xs mt-1 inline-block">
-                    {getWebhookUrl()}
-                  </code>
+            {/* Strategy Configuration */}
+            <div className="bg-slate-50 p-4 rounded-lg space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium text-slate-900">Strategy Configuration</h4>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="autoExecute"
+                    checked={autoExecute}
+                    onChange={(e) => setAutoExecute(e.target.checked)}
+                    className="rounded"
+                  />
+                  <label htmlFor="autoExecute" className="text-sm text-slate-600">
+                    Auto Execute Trades
+                  </label>
                 </div>
-                <Button variant="outline" size="sm">
-                  Test Strategy
-                </Button>
+              </div>
+              
+              <div className="text-sm text-slate-600">
+                <strong>Webhook URL:</strong>
+                <code className="bg-slate-200 px-2 py-1 rounded text-xs mt-1 block break-all">
+                  {getWebhookUrl()}
+                </code>
+              </div>
+              
+              <div className="text-xs text-slate-500 bg-blue-50 p-3 rounded">
+                <strong>Sample Webhook Payload:</strong>
+                <pre className="mt-1 text-xs overflow-x-auto">
+{`{
+  "symbol": "${assignedIndex !== "none" ? assignedIndex : "NIFTY50"}",
+  "side": "BUY",
+  "quantity": 1,
+  "entryPrice": {{close}},
+  "takeProfit": {{close}} * 1.02,
+  "stopLoss": {{close}} * 0.98,
+  "broker": "${broker}",
+  "autoExecute": ${autoExecute}
+}`}
+                </pre>
               </div>
             </div>
 

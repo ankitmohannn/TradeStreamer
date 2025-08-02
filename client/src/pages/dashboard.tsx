@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import type { User } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import Sidebar from "@/components/sidebar";
 import ChartArea from "@/components/chart-area";
 import TradingPanel from "@/components/trading-panel";
 import TradesTable from "@/components/trades-table";
 import PineScriptEditor from "@/components/pine-script-editor";
+import SignalNotification from "@/components/signal-notification";
 import { Card, CardContent } from "@/components/ui/card";
 import { TrendingUp, Settings, BarChart3, Percent, Menu } from "lucide-react";
 import { useState } from "react";
@@ -13,10 +15,12 @@ import { useState } from "react";
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
+  const typedUser = user as User | undefined;
   const [selectedIndex, setSelectedIndex] = useState("NIFTY50");
   const [selectedBroker, setSelectedBroker] = useState("dhan");
   const [showPineScriptEditor, setShowPineScriptEditor] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [signals, setSignals] = useState<any[]>([]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -84,21 +88,21 @@ export default function Dashboard() {
               <span className="text-sm font-medium text-slate-700">Live</span>
             </div>
             <div className="flex items-center space-x-3">
-              {user?.profileImageUrl ? (
+              {typedUser?.profileImageUrl ? (
                 <img 
-                  src={user.profileImageUrl} 
+                  src={typedUser.profileImageUrl} 
                   alt="Profile" 
                   className="w-8 h-8 rounded-full object-cover"
                 />
               ) : (
                 <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
                   <span className="text-slate-600 text-sm font-medium">
-                    {user?.firstName?.[0] || user?.email?.[0] || 'U'}
+                    {typedUser?.firstName?.[0] || typedUser?.email?.[0] || 'U'}
                   </span>
                 </div>
               )}
               <span className="text-sm font-medium text-slate-700">
-                {user?.firstName || user?.email?.split('@')[0] || 'User'}
+                {typedUser?.firstName || typedUser?.email?.split('@')[0] || 'User'}
               </span>
               <button 
                 onClick={handleLogout}
@@ -208,6 +212,13 @@ export default function Dashboard() {
       <PineScriptEditor 
         isOpen={showPineScriptEditor}
         onClose={() => setShowPineScriptEditor(false)}
+      />
+
+      {/* Signal Notifications */}
+      <SignalNotification 
+        signals={signals}
+        onSignalDismiss={(id) => setSignals(prev => prev.filter(s => s.id !== id))}
+        selectedBroker={selectedBroker}
       />
     </div>
   );

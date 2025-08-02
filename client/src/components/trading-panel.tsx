@@ -9,6 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import type { Position } from "@shared/schema";
 
 interface TradingPanelProps {
   selectedIndex: string;
@@ -23,7 +24,7 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   const queryClient = useQueryClient();
 
   // Fetch active positions
-  const { data: positions = [] } = useQuery({
+  const { data: positions = [] } = useQuery<Position[]>({
     queryKey: ["/api/positions"],
   });
 
@@ -84,7 +85,7 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
     });
   };
 
-  const currentPosition = positions.find((p: any) => p.symbol === selectedIndex && p.isActive);
+  const currentPosition = positions.find((p) => p.symbol === selectedIndex && p.isActive);
 
   return (
     <div className="space-y-6">

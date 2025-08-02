@@ -3,6 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { TrendingUp } from "lucide-react";
+import TradingViewChart from "./tradingview-chart";
 
 interface ChartAreaProps {
   selectedIndex: string;
@@ -72,15 +73,16 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
         </div>
         
         {/* Chart Container */}
-        <div className="h-96 bg-slate-900 rounded-lg flex items-center justify-center relative overflow-hidden">
-          <div className="text-center text-white">
-            <TrendingUp className="h-16 w-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium">Interactive Chart</p>
-            <p className="text-sm opacity-75">TradingView integration required</p>
-          </div>
+        <div className="h-96 bg-white rounded-lg relative overflow-hidden">
+          <TradingViewChart 
+            symbol={selectedIndex}
+            interval={timeframe}
+            height={384}
+            theme="light"
+          />
           
           {/* Chart Overlay Controls */}
-          <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+          <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
             {indicators.map((indicator) => (
               <Button
                 key={indicator.id}
@@ -88,8 +90,8 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
                 size="sm"
                 className={`px-3 py-1 text-xs rounded-full transition ${
                   activeIndicators.includes(indicator.id)
-                    ? 'bg-white bg-opacity-30 text-white'
-                    : 'bg-white bg-opacity-20 text-white hover:bg-opacity-30'
+                    ? 'bg-green-500 text-white'
+                    : 'bg-white bg-opacity-80 text-slate-700 hover:bg-green-100'
                 }`}
                 onClick={() => toggleIndicator(indicator.id)}
               >

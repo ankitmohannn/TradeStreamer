@@ -135,23 +135,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         entryPrice: z.number().positive(),
         takeProfit: z.number().positive().optional(),
         stopLoss: z.number().positive().optional(),
-        userId: z.string(),
-        broker: z.enum(['dhan', 'groww']),
+        userId: z.string().optional(),
+        broker: z.enum(['dhan', 'groww']).optional(),
         strategyId: z.string().optional(),
+        strategyName: z.string().optional(),
+        autoExecute: z.boolean().optional().default(false),
       });
 
       const validatedData = webhookSchema.parse(req.body);
       
-      // Create trade from webhook
-      const trade = await storage.createTrade({
-        ...validatedData,
-        entryPrice: validatedData.entryPrice.toString(),
-        takeProfit: validatedData.takeProfit?.toString(),
-        stopLoss: validatedData.stopLoss?.toString(),
-        status: 'EXECUTED',
-      });
-
-      res.json({ message: "Trade created successfully", trade });
+      console.log("Received Pine Script signal:", validatedData);
+      
+      // If auto-execute is enabled and user/broker are provided, create trade automatically
+      if (validatedData.autoExecute && validatedData.userId && validatedData.broker) {
+        const trade = await storage.createTrade({
+          ...validatedData,
+          userId: validatedData.userId,
+          broker: validatedData.broker,
+          entryPrice: validatedData.entryPrice.toString(),
+          takeProfit: validatedData.takeProfit?.toString(),
+          stopLoss: validatedData.stopLoss?.toString(),
+          status: 'EXECUTED',
+        });
+        
+        res.json({ 
+          message: "Signal received and trade executed automatically", 
+          trade,
+          type: "auto_executed" 
+        });
+      } else {
+        // Just acknowledge the signal - frontend will handle manual execution
+        res.json({ 
+          message: "Signal received successfully", 
+          signal: validatedData,
+          type: "manual_signal" 
+        });
+      }
     } catch (error) {
       console.error("Error processing webhook:", error);
       if (error instanceof z.ZodError) {

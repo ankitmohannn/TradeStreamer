@@ -90,7 +90,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(pineScripts)
       .where(and(eq(pineScripts.id, id), eq(pineScripts.userId, userId)));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Trade operations

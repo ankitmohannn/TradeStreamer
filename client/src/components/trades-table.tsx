@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
+import type { Trade } from "@shared/schema";
 
 export default function TradesTable() {
-  const { data: trades = [], isLoading } = useQuery({
+  const { data: trades = [], isLoading } = useQuery<Trade[]>({
     queryKey: ["/api/trades"],
   });
 
@@ -81,10 +82,10 @@ export default function TradesTable() {
                 </tr>
               </thead>
               <tbody>
-                {trades.map((trade: any) => (
+                {trades.map((trade) => (
                   <tr key={trade.id} className="border-b border-slate-100 hover:bg-slate-50 transition duration-200">
                     <td className="py-3 text-sm text-slate-900">
-                      {format(new Date(trade.createdAt), "HH:mm:ss")}
+                      {trade.createdAt ? format(new Date(trade.createdAt), "HH:mm:ss") : "--"}
                     </td>
                     <td className="py-3 text-sm font-medium text-slate-900">
                       {trade.symbol}
