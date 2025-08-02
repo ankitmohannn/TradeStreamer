@@ -22,6 +22,7 @@ export interface IStorage {
   
   // Pine Script operations
   getPineScriptsByUser(userId: string): Promise<PineScript[]>;
+  getPineScriptsByUserAndIndex(userId: string, assignedIndex: string): Promise<PineScript[]>;
   createPineScript(pineScript: InsertPineScript): Promise<PineScript>;
   updatePineScript(id: string, userId: string, updates: Partial<InsertPineScript>): Promise<PineScript | undefined>;
   deletePineScript(id: string, userId: string): Promise<boolean>;
@@ -66,6 +67,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(pineScripts)
       .where(eq(pineScripts.userId, userId))
+      .orderBy(desc(pineScripts.createdAt));
+  }
+
+  async getPineScriptsByUserAndIndex(userId: string, assignedIndex: string): Promise<PineScript[]> {
+    return await db
+      .select()
+      .from(pineScripts)
+      .where(and(eq(pineScripts.userId, userId), eq(pineScripts.assignedIndex, assignedIndex)))
       .orderBy(desc(pineScripts.createdAt));
   }
 

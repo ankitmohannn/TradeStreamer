@@ -6,7 +6,6 @@ import Sidebar from "@/components/sidebar";
 import ChartArea from "@/components/chart-area";
 import TradingPanel from "@/components/trading-panel";
 import TradesTable from "@/components/trades-table";
-import PineScriptEditor from "@/components/pine-script-editor";
 import SignalNotification from "@/components/signal-notification";
 import { Card, CardContent } from "@/components/ui/card";
 import { TrendingUp, Settings, BarChart3, Percent, Menu } from "lucide-react";
@@ -18,7 +17,6 @@ export default function Dashboard() {
   const typedUser = user as User | undefined;
   const [selectedIndex, setSelectedIndex] = useState("NIFTY50");
   const [selectedBroker, setSelectedBroker] = useState("dhan");
-  const [showPineScriptEditor, setShowPineScriptEditor] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [signals, setSignals] = useState<any[]>([]);
 
@@ -124,7 +122,6 @@ export default function Dashboard() {
           onIndexSelect={setSelectedIndex}
           selectedBroker={selectedBroker}
           onBrokerSelect={setSelectedBroker}
-          onShowPineScriptEditor={() => setShowPineScriptEditor(true)}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
@@ -208,11 +205,6 @@ export default function Dashboard() {
         </main>
       </div>
 
-      {/* Pine Script Editor Modal */}
-      <PineScriptEditor 
-        isOpen={showPineScriptEditor}
-        onClose={() => setShowPineScriptEditor(false)}
-      />
 
       {/* Signal Notifications */}
       <SignalNotification 

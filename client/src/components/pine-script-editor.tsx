@@ -14,6 +14,7 @@ import type { PineScript } from "@shared/schema";
 interface PineScriptEditorProps {
   isOpen: boolean;
   onClose: () => void;
+  selectedIndex: string;
 }
 
 const defaultScript = `//@version=5
@@ -32,9 +33,8 @@ if (longCondition)
 if (shortCondition)
     strategy.entry("Short", strategy.short)`;
 
-export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorProps) {
+export default function PineScriptEditor({ isOpen, onClose, selectedIndex }: PineScriptEditorProps) {
   const [name, setName] = useState("");
-  const [assignedIndex, setAssignedIndex] = useState("");
   const [timeframe, setTimeframe] = useState("15m");
   const [broker, setBroker] = useState("dhan");
   const [autoExecute, setAutoExecute] = useState(false);
@@ -43,9 +43,14 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch saved scripts
+  // Fetch saved scripts for current index
   const { data: pineScripts = [] } = useQuery<PineScript[]>({
-    queryKey: ["/api/pine-scripts"],
+    queryKey: ["/api/pine-scripts", selectedIndex],
+    queryFn: async () => {
+      const response = await fetch(`/api/pine-scripts?index=${selectedIndex}`);
+      if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
+      return response.json();
+    },
     enabled: isOpen,
   });
 
@@ -60,7 +65,7 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
         title: "Script Saved",
         description: "Your Pine Script strategy has been saved successfully",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/pine-scripts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/pine-scripts", selectedIndex] });
       handleReset();
     },
     onError: (error) => {
@@ -105,7 +110,10 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
     saveMutation.mutate({
       name: name.trim(),
       code: code.trim(),
-      assignedIndex: assignedIndex === "none" ? null : assignedIndex,
+      assignedIndex: selectedIndex,
+      timeframe,
+      broker,
+      autoExecute,
       isActive: false,
     });
   };
@@ -115,13 +123,14 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
     if (script) {
       setName(script.name);
       setCode(script.code);
-      setAssignedIndex(script.assignedIndex || "none");
+      setTimeframe(script.timeframe || "15m");
+      setBroker(script.broker || "dhan");
+      setAutoExecute(script.autoExecute || false);
     }
   };
 
   const handleReset = () => {
     setName("");
-    setAssignedIndex("none");
     setTimeframe("15m");
     setBroker("dhan");
     setAutoExecute(false);
@@ -139,7 +148,7 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Pine Script Editor</DialogTitle>
+          <DialogTitle>Pine Script Editor - {selectedIndex}</DialogTitle>
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto">
@@ -158,21 +167,10 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
               </div>
 
               <div className="flex-1 min-w-48">
-                <Label htmlFor="assignedIndex">Assign to Index</Label>
-                <Select value={assignedIndex} onValueChange={setAssignedIndex}>
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select Index" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    <SelectItem value="NIFTY50">NIFTY 50</SelectItem>
-                    <SelectItem value="BANKNIFTY">BANKNIFTY</SelectItem>
-                    <SelectItem value="SENSEX">SENSEX</SelectItem>
-                    <SelectItem value="GOLD">GOLD</SelectItem>
-                    <SelectItem value="BITCOIN">BITCOIN</SelectItem>
-                    <SelectItem value="CRUDEOIL">CRUDE OIL</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label>Index</Label>
+                <div className="mt-1 p-2 bg-slate-100 rounded border text-sm font-medium">
+                  {selectedIndex}
+                </div>
               </div>
 
               <div className="flex-1 min-w-36">
@@ -273,7 +271,7 @@ export default function PineScriptEditor({ isOpen, onClose }: PineScriptEditorPr
                 <strong>Sample Webhook Payload:</strong>
                 <pre className="mt-1 text-xs overflow-x-auto">
 {`{
-  "symbol": "${assignedIndex !== "none" ? assignedIndex : "NIFTY50"}",
+  "symbol": "${selectedIndex}",
   "side": "BUY",
   "quantity": 1,
   "entryPrice": {{close}},

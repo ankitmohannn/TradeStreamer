@@ -8,8 +8,6 @@ import {
   Coins, 
   Bitcoin, 
   Fuel,
-  Code,
-  Bot,
   History,
   X
 } from "lucide-react";
@@ -20,7 +18,6 @@ interface SidebarProps {
   onIndexSelect: (index: string) => void;
   selectedBroker: string;
   onBrokerSelect: (broker: string) => void;
-  onShowPineScriptEditor: () => void;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -39,7 +36,6 @@ export default function Sidebar({
   onIndexSelect,
   selectedBroker,
   onBrokerSelect,
-  onShowPineScriptEditor,
   isOpen,
   onClose,
 }: SidebarProps) {
@@ -118,25 +114,14 @@ export default function Sidebar({
               <Button
                 variant="ghost"
                 className="w-full justify-start text-slate-700 hover:bg-slate-100"
-                onClick={onShowPineScriptEditor}
-              >
-                <Code className="mr-2 h-4 w-4" />
-                Pine Script Editor
-              </Button>
-              <Button
-                variant="ghost"
-                className="w-full justify-start text-slate-700 hover:bg-slate-100"
-              >
-                <Bot className="mr-2 h-4 w-4" />
-                Auto Trading
-              </Button>
-              <Button
-                variant="ghost"
-                className="w-full justify-start text-slate-700 hover:bg-slate-100"
               >
                 <History className="mr-2 h-4 w-4" />
                 Trade History
               </Button>
+            </div>
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+              <p className="text-xs text-blue-700 font-medium mb-1">💡 Strategy Management</p>
+              <p className="text-xs text-blue-600">Each chart now has its own strategy controls. Click the "Strategies" button on any chart to add and manage strategies for that specific index.</p>
             </div>
           </div>
         </div>

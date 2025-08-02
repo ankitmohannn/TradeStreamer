@@ -41,8 +41,11 @@ export const pineScripts = pgTable("pine_scripts", {
   userId: varchar("user_id").notNull().references(() => users.id),
   name: varchar("name").notNull(),
   code: text("code").notNull(),
-  assignedIndex: varchar("assigned_index"), // NIFTY50, BANKNIFTY, etc.
+  assignedIndex: varchar("assigned_index").notNull(), // NIFTY50, BANKNIFTY, etc. - Now required
   isActive: boolean("is_active").default(false),
+  timeframe: varchar("timeframe").default("15m"),
+  broker: varchar("broker").default("dhan"),
+  autoExecute: boolean("auto_execute").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
