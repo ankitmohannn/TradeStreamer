@@ -11,7 +11,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { TrendingUp, Settings, BarChart3, Percent, Menu, Code, Play, Square, Zap, CheckCircle, Target } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { TrendingUp, Settings, BarChart3, Percent, Menu, Code, Play, Square, Zap, CheckCircle, Target, ChevronDown, Activity, TrendingDown } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -30,6 +32,7 @@ export default function Dashboard() {
   const [signals, setSignals] = useState<any[]>([]);
   const [autoTradeStates, setAutoTradeStates] = useState<Record<string, boolean>>({});
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
+  const [strategyDropdownOpen, setStrategyDropdownOpen] = useState(false);
 
   // Fetch strategies for current index
   const { data: indexStrategies = [] } = useQuery<PineScript[]>({
@@ -189,32 +192,151 @@ export default function Dashboard() {
               <ChartArea selectedIndex={selectedIndex} />
             </div>
             <div className="space-y-6">
-              {/* Quick Actions */}
+              {/* Chart Strategies Dropdown */}
               <Card className="border-slate-200 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-lg font-semibold text-slate-900">Quick Actions</h3>
-                      <p className="text-sm text-slate-600 mt-1">Manage strategies and analytics</p>
-                    </div>
-                    <div className="space-y-2">
-                      <a 
-                        href="/strategies"
-                        className="w-full inline-flex items-center justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                      >
-                        <Code className="mr-2 h-4 w-4" />
-                        Strategy Lab
-                      </a>
-                      <a 
-                        href="/analytics"
-                        className="w-full inline-flex items-center justify-center px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
-                      >
-                        <BarChart3 className="mr-2 h-4 w-4" />
-                        Analytics
-                      </a>
-                    </div>
-                  </div>
-                </CardContent>
+                <Collapsible open={strategyDropdownOpen} onOpenChange={setStrategyDropdownOpen}>
+                  <CollapsibleTrigger asChild>
+                    <CardContent className="p-4 cursor-pointer hover:bg-slate-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <Target className="h-5 w-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-slate-900">Chart Strategies</h3>
+                            <p className="text-sm text-slate-600">{selectedIndex} • {indexStrategies.filter(s => s.isActive).length} active</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="secondary" className="text-xs">
+                            {indexStrategies.length} total
+                          </Badge>
+                          <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${
+                            strategyDropdownOpen ? 'rotate-180' : ''
+                          }`} />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <CardContent className="pt-0 pb-4 px-4">
+                      {indexStrategies.length > 0 ? (
+                        <div className="space-y-3">
+                          {indexStrategies.map((strategy) => {
+                            // Calculate mock win rate (in real app, fetch from trades data)
+                            const mockWinRate = Math.floor(Math.random() * 40) + 55; // 55-95%
+                            const mockTotalTrades = Math.floor(Math.random() * 50) + 10;
+                            const mockWinningTrades = Math.floor((mockWinRate / 100) * mockTotalTrades);
+                            
+                            return (
+                              <div 
+                                key={strategy.id}
+                                className={`p-3 rounded-lg border transition-all ${
+                                  strategy.isActive
+                                    ? 'border-green-200 bg-green-50'
+                                    : 'border-slate-200 bg-white hover:border-slate-300'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex-1">
+                                    <div className="flex items-center space-x-2 mb-2">
+                                      <span className="font-medium text-sm">{strategy.name}</span>
+                                      {strategy.isActive && (
+                                        <div className="flex items-center space-x-1">
+                                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                          <span className="text-xs text-green-700 font-medium">LIVE</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                    
+                                    {/* Strategy Stats */}
+                                    <div className="grid grid-cols-2 gap-2 text-xs">
+                                      <div className="flex items-center space-x-1">
+                                        <TrendingUp className="h-3 w-3 text-green-600" />
+                                        <span className="text-slate-600">Win Rate:</span>
+                                        <span className={`font-medium ${
+                                          mockWinRate >= 70 ? 'text-green-600' : 
+                                          mockWinRate >= 60 ? 'text-yellow-600' : 'text-red-600'
+                                        }`}>{mockWinRate}%</span>
+                                      </div>
+                                      <div className="flex items-center space-x-1">
+                                        <Activity className="h-3 w-3 text-blue-600" />
+                                        <span className="text-slate-600">Trades:</span>
+                                        <span className="font-medium text-slate-900">{mockTotalTrades}</span>
+                                      </div>
+                                      <div className="flex items-center space-x-1">
+                                        <Zap className="h-3 w-3 text-purple-600" />
+                                        <span className="text-slate-600">Timeframe:</span>
+                                        <span className="font-medium text-slate-900">{strategy.timeframe}</span>
+                                      </div>
+                                      <div className="flex items-center space-x-1">
+                                        <Settings className="h-3 w-3 text-slate-600" />
+                                        <span className="text-slate-600">Broker:</span>
+                                        <span className="font-medium text-slate-900">{strategy.broker}</span>
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Win/Loss Breakdown */}
+                                    <div className="mt-2 flex items-center space-x-3 text-xs">
+                                      <div className="flex items-center space-x-1">
+                                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                        <span className="text-green-700">{mockWinningTrades} wins</span>
+                                      </div>
+                                      <div className="flex items-center space-x-1">
+                                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                                        <span className="text-red-700">{mockTotalTrades - mockWinningTrades} losses</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="ml-3">
+                                    <Button
+                                      size="sm"
+                                      variant={strategy.isActive ? "destructive" : "default"}
+                                      onClick={() => {
+                                        toggleStrategyMutation.mutate({
+                                          strategyId: strategy.id,
+                                          isActive: !strategy.isActive
+                                        });
+                                      }}
+                                      disabled={toggleStrategyMutation.isPending}
+                                      className="text-xs px-3 py-1"
+                                    >
+                                      {strategy.isActive ? (
+                                        <>
+                                          <Square className="h-3 w-3 mr-1" />
+                                          Stop
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Play className="h-3 w-3 mr-1" />
+                                          Start
+                                        </>
+                                      )}
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="text-center py-6 text-slate-500">
+                          <Target className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                          <div className="text-sm mb-1">No strategies for {selectedIndex}</div>
+                          <div className="text-xs text-slate-400 mb-3">Create strategies in Strategy Lab</div>
+                          <a 
+                            href="/strategies"
+                            className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition-colors"
+                          >
+                            <Code className="mr-1 h-3 w-3" />
+                            Strategy Lab
+                          </a>
+                        </div>
+                      )}
+                    </CardContent>
+                  </CollapsibleContent>
+                </Collapsible>
               </Card>
 
               {/* Auto Trade Section */}
