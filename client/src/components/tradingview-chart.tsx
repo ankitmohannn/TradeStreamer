@@ -149,7 +149,14 @@ export default function TradingViewChart({
       popup_width: "1000",
       popup_height: "650",
       no_referral_id: true,
-      hide_loading: true
+      hide_loading: true,
+      // Auto-resize configuration for fullscreen support
+      width: "100%",
+      height: "100%",
+      fullscreen: true,
+      toolbar_bg: "#f5f5f5",
+      enable_publishing: false,
+      hideideas: true
     };
     
     // Only log in development mode
@@ -262,7 +269,7 @@ export default function TradingViewChart({
   }, [symbol, interval, theme, tradingViewSymbol, widgetId]);
 
   return (
-    <div className="tradingview-widget-container" style={{ height: `${height}px`, width: '100%' }}>
+    <div className="tradingview-widget-container" style={{ minHeight: `${height}px`, height: 'auto', width: '100%' }}>
       <style>{`
         /* Hide all TradingView notification dialogs and popups */
         .tv-dialog,
@@ -319,6 +326,35 @@ export default function TradingViewChart({
         .tradingview-widget-container,
         .tradingview-widget-container__widget {
           transition: opacity 0.1s ease-in-out !important;
+        }
+        
+        /* Auto-adjusting height for fullscreen mode */
+        .chart-container {
+          height: auto !important;
+          min-height: 600px !important;
+        }
+        
+        /* TradingView fullscreen support */
+        .tv-fullscreen-container,
+        .tv-chart-container.tv-chart-container--fullscreen {
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          z-index: 9999 !important;
+          background: white !important;
+        }
+        
+        /* Responsive chart container */
+        .tradingview-widget-container {
+          height: auto !important;
+          min-height: inherit !important;
+        }
+        
+        .tradingview-widget-container__widget {
+          height: auto !important;
+          min-height: inherit !important;
         }
       `}</style>
       <div 

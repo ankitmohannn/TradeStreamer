@@ -149,7 +149,7 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
               enableSignalEntry={true}
             />
           ) : (
-            <div className="h-[600px] bg-white rounded-lg relative overflow-hidden">
+            <div className="min-h-[600px] bg-white rounded-lg relative overflow-hidden chart-container">
               <TradingViewChart 
                 symbol={selectedIndex}
                 interval={timeframe === "1" ? "1m" : timeframe === "5" ? "5m" : timeframe === "15" ? "15m" : timeframe === "60" ? "1h" : timeframe === "240" ? "4h" : "1D"}
