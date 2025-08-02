@@ -2,13 +2,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowUp, ArrowDown, Play, Square, X } from "lucide-react";
+import { ArrowUp, ArrowDown, Play, Square, X, Settings } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import type { Position, Trade } from "@shared/schema";
+import type { Position, Trade, PineScript } from "@shared/schema";
 
 interface TradingPanelProps {
   selectedIndex: string;
@@ -20,6 +21,7 @@ interface TradingPanelProps {
 export default function TradingPanel({ selectedIndex, selectedBroker, autoTradeActive, onAutoTradeToggle }: TradingPanelProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [selectedStrategy, setSelectedStrategy] = useState<string>("");
 
   // Fetch active positions and trades
   const { data: positions = [] } = useQuery<Position[]>({
@@ -28,6 +30,16 @@ export default function TradingPanel({ selectedIndex, selectedBroker, autoTradeA
   
   const { data: trades = [] } = useQuery<Trade[]>({
     queryKey: ["/api/trades"],
+  });
+
+  // Fetch strategies for current index
+  const { data: strategies = [] } = useQuery<PineScript[]>({
+    queryKey: ["/api/pine-scripts", selectedIndex],
+    queryFn: async () => {
+      const response = await fetch(`/api/pine-scripts?index=${selectedIndex}`);
+      if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
+      return response.json();
+    },
   });
 
   // Create trade mutation
@@ -132,37 +144,80 @@ export default function TradingPanel({ selectedIndex, selectedBroker, autoTradeA
       {/* Auto Trade Control */}
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900">Auto Trading</h3>
-              <p className="text-sm text-slate-600 mt-1">Control automatic strategy execution</p>
-            </div>
-            <div className="flex items-center space-x-3">
-              {autoTradeActive ? (
-                <Square className="h-5 w-5 text-red-600" />
-              ) : (
-                <Play className="h-5 w-5 text-green-600" />
-              )}
-              <div className="flex items-center space-x-2">
-                <Label htmlFor="auto-trade" className="text-sm font-medium">
-                  {autoTradeActive ? "Stop Auto Trade" : "Start Auto Trade"}
-                </Label>
-                <Switch
-                  id="auto-trade"
-                  checked={autoTradeActive}
-                  onCheckedChange={onAutoTradeToggle}
-                />
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-slate-900">Auto Trading</h3>
+                <p className="text-sm text-slate-600 mt-1">Control automatic strategy execution</p>
+              </div>
+              <div className="flex items-center space-x-3">
+                {autoTradeActive ? (
+                  <Square className="h-5 w-5 text-red-600" />
+                ) : (
+                  <Play className="h-5 w-5 text-green-600" />
+                )}
+                <div className="flex items-center space-x-2">
+                  <Label htmlFor="auto-trade" className="text-sm font-medium">
+                    {autoTradeActive ? "Stop Auto Trade" : "Start Auto Trade"}
+                  </Label>
+                  <Switch
+                    id="auto-trade"
+                    checked={autoTradeActive}
+                    onCheckedChange={onAutoTradeToggle}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-          
-          <div className="bg-slate-50 p-4 rounded-lg">
-            <p className="text-sm text-slate-700">
-              {autoTradeActive 
-                ? "Auto trading is ON. Strategies will automatically execute trades based on signals."
-                : "Auto trading is OFF. Strategies will show signals but won't execute trades automatically."
-              }
-            </p>
+
+            {/* Strategy Selection */}
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <Settings className="h-4 w-4 text-slate-600" />
+                <Label className="text-sm font-medium text-slate-900">Select Strategy</Label>
+              </div>
+              <Select value={selectedStrategy} onValueChange={setSelectedStrategy}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Choose a strategy to execute" />
+                </SelectTrigger>
+                <SelectContent>
+                  {strategies.length > 0 ? (
+                    strategies.map((strategy) => (
+                      <SelectItem key={strategy.id} value={strategy.id}>
+                        <div className="flex items-center justify-between w-full">
+                          <span>{strategy.name}</span>
+                          <div className="flex items-center space-x-2 ml-4">
+                            <span className="text-xs text-slate-500">{strategy.timeframe}</span>
+                            {strategy.isActive && (
+                              <span className="text-xs bg-green-100 text-green-800 px-1 py-0.5 rounded">Active</span>
+                            )}
+                          </div>
+                        </div>
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="no-strategies" disabled>
+                      No strategies available for {selectedIndex}
+                    </SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              {strategies.length === 0 && (
+                <p className="text-xs text-slate-500">
+                  Go to <a href="/strategies" className="text-blue-600 hover:underline">Strategy Lab</a> to create strategies for {selectedIndex}
+                </p>
+              )}
+            </div>
+            
+            <div className="bg-slate-50 p-4 rounded-lg">
+              <p className="text-sm text-slate-700">
+                {autoTradeActive 
+                  ? selectedStrategy 
+                    ? `Auto trading is ON. Selected strategy will automatically execute trades based on signals.`
+                    : "Auto trading is ON. Please select a strategy to execute."
+                  : "Auto trading is OFF. Strategies will show signals but won't execute trades automatically."
+                }
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
