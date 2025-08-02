@@ -129,8 +129,7 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   );
 
   return (
-    <div className="space-y-6">
-
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Manual Trading Panel */}
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-6">
@@ -139,7 +138,7 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
             <p className="text-sm text-slate-600 mt-1">Execute option trades manually</p>
           </div>
           
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 mb-4">
             <Button
               className="bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-semibold"
               onClick={() => handleOptionTrade("CALL")}
@@ -157,23 +156,68 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
               Buy PUT
             </Button>
           </div>
+
+          {/* Active Manual Trades - Integrated */}
+          <div className="border-t pt-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-medium text-slate-700">Active Manual Trades</span>
+              <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                {manualTrades.length} active
+              </span>
+            </div>
+            
+            {manualTrades.length > 0 ? (
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {manualTrades.map((trade) => (
+                  <div key={trade.id} className="flex items-center justify-between p-2 bg-blue-50 rounded border">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2">
+                        <span className="font-medium text-xs">{trade.symbol}</span>
+                        <span className={`text-xs px-1.5 py-0.5 rounded ${
+                          trade.side === 'BUY' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }`}>
+                          {trade.side}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        Qty: {trade.quantity} | ₹{parseFloat(trade.entryPrice).toLocaleString()}
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => exitTradeMutation.mutate(trade.id)}
+                      disabled={exitTradeMutation.isPending}
+                      className="h-6 w-6 p-0 hover:bg-red-50 hover:border-red-200"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center text-slate-500 py-2 text-xs">
+                No manual trades active
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      {/* Active Manual Trades */}
+      {/* Algo Trades */}
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-slate-900">Active Manual Trades</h3>
-            <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-              {manualTrades.length} active
+            <h3 className="text-lg font-semibold text-slate-900">Algo Trades</h3>
+            <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
+              Recent Strategy Trades
             </span>
           </div>
           
-          {manualTrades.length > 0 ? (
-            <div className="space-y-2">
-              {manualTrades.map((trade) => (
-                <div key={trade.id} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border">
+          {trades.filter(trade => trade.source === 'WEBHOOK' || trade.source === 'STRATEGY').length > 0 ? (
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {trades.filter(trade => trade.source === 'WEBHOOK' || trade.source === 'STRATEGY').slice(0, 8).map((trade) => (
+                <div key={trade.id} className="flex items-center justify-between p-3 bg-purple-50 rounded-lg border">
                   <div className="flex-1">
                     <div className="flex items-center space-x-2">
                       <span className="font-medium text-sm">{trade.symbol}</span>
@@ -182,26 +226,33 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
                       }`}>
                         {trade.side}
                       </span>
+                      <span className="text-xs bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
+                        {trade.source}
+                      </span>
                     </div>
                     <div className="text-xs text-slate-600 mt-1">
                       Qty: {trade.quantity} | Entry: ₹{parseFloat(trade.entryPrice).toLocaleString()}
+                      {trade.createdAt && (
+                        <span className="ml-2">• {new Date(trade.createdAt).toLocaleTimeString()}</span>
+                      )}
                     </div>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => exitTradeMutation.mutate(trade.id)}
-                    disabled={exitTradeMutation.isPending}
-                    className="ml-2 h-8 w-8 p-0 hover:bg-red-50 hover:border-red-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </Button>
+                  <div className={`text-xs px-2 py-1 rounded ${
+                    trade.status === 'EXECUTED' ? 'bg-green-100 text-green-800' :
+                    trade.status === 'CLOSED' ? 'bg-blue-100 text-blue-800' :
+                    'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {trade.status}
+                  </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-center text-slate-500 py-4 text-sm">
-              No manual trades active
+            <div className="text-center text-slate-500 py-8 text-sm">
+              <div className="mb-2">No algo trades yet</div>
+              <div className="text-xs text-slate-400">
+                Strategy and webhook trades will appear here
+              </div>
             </div>
           )}
         </CardContent>
