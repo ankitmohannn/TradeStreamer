@@ -57,8 +57,21 @@ export default function TradingViewChart({
       console.log(`Loading TradingView chart for display (not feeding actual symbol)`);
     }
 
-    // Clear any existing content and TradingView widgets
-    containerRef.current.innerHTML = '';
+    // Clear any existing content and TradingView widgets smoothly
+    if (containerRef.current.children.length > 0) {
+      // Fade out existing content to prevent flash
+      const existingWidget = containerRef.current.querySelector('.tradingview-widget-container__widget');
+      if (existingWidget) {
+        (existingWidget as HTMLElement).style.opacity = '0';
+        setTimeout(() => {
+          if (containerRef.current) {
+            containerRef.current.innerHTML = '';
+          }
+        }, 100);
+      } else {
+        containerRef.current.innerHTML = '';
+      }
+    }
     
     // Remove any existing TradingView scripts with error handling
     try {
@@ -113,11 +126,17 @@ export default function TradingViewChart({
       datafeed: undefined, // Use default TradingView datafeed for real-time data
       debug: false, // Disable debug mode to reduce console noise
       custom_css_url: undefined,
-      loading_screen: { backgroundColor: "#ffffff" },
+      loading_screen: { backgroundColor: "transparent", foregroundColor: "transparent" },
       // Enhanced real-time data configuration
       has_intraday: true,
       has_weekly_and_monthly: true,
-      supported_resolutions: ["1", "5", "15", "30", "60", "240", "1D", "1W", "1M"]
+      supported_resolutions: ["1", "5", "15", "30", "60", "240", "1D", "1W", "1M"],
+      // Disable all loading indicators
+      show_popup_button: false,
+      popup_width: "1000",
+      popup_height: "650",
+      no_referral_id: true,
+      hide_loading: true
     };
     
     // Only log in development mode
@@ -265,6 +284,28 @@ export default function TradingViewChart({
         .tv-dialog__overlay,
         .tv-overlay {
           display: none !important;
+        }
+        
+        /* Hide all loading indicators and spinners */
+        .tv-loading,
+        .tv-spinner,
+        .tv-loader,
+        .tv-chart-loading,
+        .tv-widget-loading,
+        .loading-screen,
+        .loading-indicator,
+        [class*="loading"],
+        [class*="spinner"],
+        [class*="loader"] {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+        }
+        
+        /* Smooth transitions during chart updates */
+        .tradingview-widget-container,
+        .tradingview-widget-container__widget {
+          transition: opacity 0.1s ease-in-out !important;
         }
       `}</style>
       <div 
