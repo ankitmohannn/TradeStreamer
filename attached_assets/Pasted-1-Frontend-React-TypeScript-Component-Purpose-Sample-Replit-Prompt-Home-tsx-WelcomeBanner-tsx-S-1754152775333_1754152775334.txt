@@ -1,0 +1,39 @@
+1. Frontend (React/TypeScript)
+Component	Purpose	Sample Replit Prompt
+Home.tsx / WelcomeBanner.tsx	Shows greeting, auth checks, and nav	“Improve UI responsiveness on mobile for WelcomeBanner”
+StrategyEditor.tsx	Code editor for Pine Script	“Fix Monaco editor in React to support syntax highlighting for Pine Script”
+SignalChart.tsx	Displays signals from Pine Scripts	“Bind real-time chart data to custom chart canvas and update on new signal events”
+StrategyList.tsx	Loads saved strategies from DB	“Fix StrategyList to properly highlight selected strategy and load editor state”
+AutoTradeControls.tsx	Toggle switches for strategy execution	“Ensure toggle correctly updates DB and backend webhook route”
+BrokerForm.tsx	Dhan/Groww credential form	“Add validation for API Key fields in BrokerForm using zod or Yup”
+
+2. Backend (Express.js)
+Endpoint / File	Purpose	Sample Replit Prompt
+/api/strategies	CRUD for Pine scripts	“Ensure strategies POST saves code, assignedIndex, timeframe and rejects duplicates”
+/api/webhook	Receives signals from TradingView	“Fix /api/webhook to parse TradingView payload and dispatch to trade execution queue”
+/api/trades	Lists trades + filters	“Fix filtering logic in /api/trades to combine symbol + date filters with pagination”
+/lib/tradingEngine.ts	Core signal processing logic	“Implement trade throttling to avoid duplicate execution within 1 candle”
+/lib/broker/dhan.ts	Trade execution via Dhan API	“Fix dhan.ts to sign requests correctly with token header and return execution status”
+/lib/pineRunner.ts (if exists)	Executes Pine strategy mock signals	“Add safe VM sandbox to evaluate PineScript signal logic in PineRunner.ts”
+
+3. Database (PostgreSQL with Drizzle)
+Table	Purpose	Replit Prompt
+users	OIDC-authenticated users	“Add index on email for faster user lookup”
+strategies	Pine code + metadata	“Add column isActive to strategies for toggle control”
+trades	All trade entries	“Fix inconsistent P&L calc when strategy sends partial exits”
+
+🔁 Pine Script Engine Integration Fix Prompt
+If the Pine script is triggering webhook signals, but trade is not being executed, here's a Replit prompt:
+
+"Fix Pine script webhook to trade execution flow:
+
+Ensure /api/webhook receives and parses the signal properly (BUY/SELL, entry, TP, SL)
+
+Log payload for debugging
+
+Forward parsed signal to the corresponding broker module (/lib/broker/dhan.ts)
+
+Place the trade and record it in DB (trades table)
+
+Return HTTP 200 or error with message"
+
