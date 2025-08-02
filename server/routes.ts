@@ -154,6 +154,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update trade (for exiting trades)
+  app.patch('/api/trades/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      const validatedData = insertTradeSchema.partial().parse(req.body);
+      
+      const trade = await storage.updateTrade(id, userId, validatedData);
+      if (!trade) {
+        return res.status(404).json({ message: "Trade not found or unauthorized" });
+      }
+      
+      res.json(trade);
+    } catch (error) {
+      console.error("Error updating trade:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update trade" });
+      }
+    }
+  });
+
   // Webhook endpoint for trading signals
   app.post('/api/webhook', isAuthenticated, async (req: any, res) => {
     try {
