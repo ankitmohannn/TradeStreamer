@@ -1,0 +1,67 @@
+# Overview
+
+Trade2Options is a comprehensive algorithmic trading dashboard that connects Pine Script strategies with real-time market execution. The application enables users to create, manage, and deploy trading strategies for various financial instruments including Indian indices (NIFTY50, BANKNIFTY), commodities (Gold, Crude Oil), and cryptocurrencies (Bitcoin). The platform features an integrated Pine Script editor, real-time charting with technical indicators, automated trade execution, and comprehensive portfolio tracking.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+The client-side is built using React 18 with TypeScript, implementing a modern component-based architecture. The application uses Vite as the build tool for fast development and optimized production builds. State management is handled through TanStack Query for server state and React hooks for local state. The UI framework is based on shadcn/ui components built on top of Radix UI primitives, styled with Tailwind CSS using a custom design system with CSS variables for theming.
+
+The routing system uses Wouter for lightweight client-side navigation. The application implements a responsive design with mobile-first approach, featuring a collapsible sidebar for navigation and mobile-optimized layouts.
+
+## Backend Architecture
+The server is built on Express.js with TypeScript, following a RESTful API design pattern. The application uses a layered architecture separating concerns between routes, business logic (storage layer), and data access. Error handling is centralized with custom middleware for consistent error responses.
+
+The server implements session-based authentication using Replit's OpenID Connect (OIDC) integration. Sessions are stored in PostgreSQL using connect-pg-simple for persistence across server restarts.
+
+## Database Design
+The application uses PostgreSQL as the primary database with Drizzle ORM for type-safe database interactions. The schema includes:
+
+- **Users table**: Stores user profiles with Replit authentication integration
+- **Sessions table**: Manages user sessions for authentication persistence
+- **Pine Scripts table**: Stores trading strategies with code, assigned indices, and activation status
+- **Trades table**: Records all executed trades with comprehensive metadata
+- **Positions table**: Tracks active and historical trading positions
+
+The database uses UUID primary keys and proper foreign key relationships. Timestamps are automatically managed for audit trails.
+
+## Authentication System
+Authentication is handled through Replit's OIDC provider using Passport.js strategy. The system implements:
+
+- Automatic user registration on first login
+- Session-based authentication with PostgreSQL storage
+- Protected API routes with middleware validation
+- Graceful handling of expired sessions with automatic redirection
+
+## Trading Engine Integration
+The application is designed to integrate with multiple broker APIs (currently configured for Dhan) through a standardized interface. The trading panel supports:
+
+- Real-time order placement for futures and options
+- Position management and tracking
+- P&L calculation and display
+- Risk management through quantity controls
+
+## Pine Script Integration
+The platform features a built-in Pine Script editor with:
+
+- Syntax highlighting and code completion
+- Strategy assignment to specific market indices
+- Code persistence and version management
+- Integration hooks for webhook-based strategy execution
+
+## External Dependencies
+
+- **Neon Database**: PostgreSQL hosting service for data persistence
+- **Replit Authentication**: OIDC provider for user authentication and authorization
+- **Radix UI**: Accessible component primitives for UI development
+- **TanStack Query**: Server state management and caching
+- **Tailwind CSS**: Utility-first CSS framework for styling
+- **Drizzle ORM**: Type-safe database toolkit for PostgreSQL interactions
+- **Express.js**: Web application framework for the backend API
+- **Vite**: Modern build tool for frontend development and optimization
+
+The application is configured to work within the Replit environment with specific plugins for development experience enhancement and error handling.
