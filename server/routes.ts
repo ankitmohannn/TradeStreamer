@@ -154,59 +154,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Webhook endpoint for Pine Script signals
-  app.post('/api/webhook', async (req, res) => {
+  // Webhook endpoint for trading signals
+  app.post('/api/webhook', isAuthenticated, async (req: any, res) => {
     try {
-      // Validate webhook payload
+      // Supported trading symbols as per integration guide
+      const supportedSymbols = [
+        // Forex Pairs
+        'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
+        'EURJPY', 'EURGBP', 'GBPJPY', 'AUDCAD', 'CADJPY',
+        // Cryptocurrencies
+        'BTCUSD', 'ETHUSD', 'ADAUSD', 'SOLUSD', 'DOTUSD', 'LINKUSD', 'LTCUSD',
+        // Commodities
+        'XAUUSD', 'XAGUSD', 'USOIL', 'UKOIL',
+        // Indian Stocks
+        'RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ITC', 'SBIN', 'HINDUNILVR', 'BHARTIARTL',
+        // Indian Indices
+        'NIFTY50', 'BANKNIFTY', 'SENSEX', 'GOLD', 'BITCOIN', 'CRUDEOIL'
+      ];
+
+      // Validate webhook payload according to integration guide
       const webhookSchema = z.object({
-        symbol: z.string(),
+        symbol: z.string().refine((val) => supportedSymbols.includes(val), {
+          message: `Unsupported symbol. Supported symbols: ${supportedSymbols.join(', ')}`
+        }),
         side: z.enum(['BUY', 'SELL']),
-        quantity: z.number().int().positive(),
+        lotSize: z.number().positive(),
         entryPrice: z.number().positive(),
-        takeProfit: z.number().positive().optional(),
-        stopLoss: z.number().positive().optional(),
-        userId: z.string().optional(),
-        broker: z.enum(['dhan', 'groww']).optional(),
-        strategyId: z.string().optional(),
-        strategyName: z.string().optional(),
-        autoExecute: z.boolean().optional().default(false),
+        takeProfit: z.number().positive(),
+        stopLoss: z.number().positive(),
       });
 
       const validatedData = webhookSchema.parse(req.body);
+      const userId = req.user.claims.sub;
       
-      console.log("Received Pine Script signal:", validatedData);
+      console.log("Received webhook signal:", validatedData);
       
-      // If auto-execute is enabled and user/broker are provided, create trade automatically
-      if (validatedData.autoExecute && validatedData.userId && validatedData.broker) {
-        const trade = await storage.createTrade({
-          ...validatedData,
-          userId: validatedData.userId,
-          broker: validatedData.broker,
-          entryPrice: validatedData.entryPrice.toString(),
-          takeProfit: validatedData.takeProfit?.toString(),
-          stopLoss: validatedData.stopLoss?.toString(),
-          status: 'EXECUTED',
-        });
-        
-        res.json({ 
-          message: "Signal received and trade executed automatically", 
-          trade,
-          type: "auto_executed" 
-        });
-      } else {
-        // Just acknowledge the signal - frontend will handle manual execution
-        res.json({ 
-          message: "Signal received successfully", 
-          signal: validatedData,
-          type: "manual_signal" 
-        });
-      }
+      // Create trade from webhook signal
+      const trade = await storage.createTrade({
+        symbol: validatedData.symbol,
+        side: validatedData.side,
+        quantity: Math.round(validatedData.lotSize), // Convert lotSize to quantity
+        entryPrice: validatedData.entryPrice.toString(),
+        takeProfit: validatedData.takeProfit.toString(),
+        stopLoss: validatedData.stopLoss.toString(),
+        userId,
+        broker: 'dhan', // Default broker
+        status: 'PENDING',
+        source: 'WEBHOOK'
+      });
+      
+      res.json({ 
+        message: "Webhook received successfully", 
+        trade: {
+          id: trade.id,
+          symbol: trade.symbol,
+          side: trade.side,
+          lotSize: validatedData.lotSize,
+          entryPrice: validatedData.entryPrice,
+          takeProfit: validatedData.takeProfit,
+          stopLoss: validatedData.stopLoss,
+          status: trade.status,
+          source: trade.source,
+          createdAt: trade.createdAt
+        }
+      });
     } catch (error) {
       console.error("Error processing webhook:", error);
       if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid webhook data", errors: error.errors });
+        res.status(400).json({ 
+          error: "Validation failed", 
+          details: error.errors.map(e => e.message).join(', ')
+        });
       } else {
-        res.status(500).json({ message: "Failed to process webhook" });
+        res.status(500).json({ 
+          error: "Internal server error", 
+          details: "Failed to process webhook"
+        });
       }
     }
   });

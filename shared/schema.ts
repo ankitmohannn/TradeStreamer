@@ -64,6 +64,7 @@ export const trades = pgTable("trades", {
   pnl: decimal("pnl", { precision: 10, scale: 2 }),
   status: varchar("status").notNull().default("OPEN"), // OPEN, CLOSED, EXECUTED
   broker: varchar("broker").notNull(), // dhan, groww
+  source: varchar("source").default("MANUAL"), // MANUAL, WEBHOOK, STRATEGY
   strategyId: varchar("strategy_id").references(() => pineScripts.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
