@@ -79,111 +79,37 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
-        {/* Hero Section with Welcome Banner and Stats */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-8">
-          {/* Welcome Banner - Spans full width to match 4 tiles */}
-          <div className="lg:col-span-4 mb-4">
-            <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 sm:h-72 lg:h-80 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
-              {/* Background Pattern */}
-              <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
-              <div className="absolute inset-0 opacity-30">
-                <div className="h-full w-full bg-[radial-gradient(circle_at_50%_50%,_rgba(255,255,255,0.1)_1px,_transparent_1px)] bg-[length:24px_24px]"></div>
+        {/* Hero Section with Welcome Banner */}
+        <div className="mb-8">
+          {/* Welcome Banner */}
+          <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 sm:h-72 lg:h-80 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
+            {/* Background Pattern */}
+            <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
+            <div className="absolute inset-0 opacity-30">
+              <div className="h-full w-full bg-[radial-gradient(circle_at_50%_50%,_rgba(255,255,255,0.1)_1px,_transparent_1px)] bg-[length:24px_24px]"></div>
+            </div>
+            
+            {/* Content */}
+            <div className="relative h-full flex flex-col justify-center px-4 sm:px-6 lg:px-8">
+              <div className="mb-4 sm:mb-6">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-3 leading-tight">
+                  Welcome, {typedUser?.firstName || typedUser?.email?.split('@')[0] || 'Trader'}!
+                </h1>
+                <p className="text-green-100 text-sm sm:text-base lg:text-lg">
+                  Your algorithmic trading dashboard is ready. Choose where you'd like to start.
+                </p>
               </div>
               
-              {/* Content */}
-              <div className="relative h-full flex flex-col justify-center px-4 sm:px-6 lg:px-8">
-                <div className="mb-4 sm:mb-6">
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-3 leading-tight">
-                    Welcome back, {typedUser?.firstName || typedUser?.email?.split('@')[0] || 'Trader'}!
-                  </h1>
-                  <p className="text-green-100 text-sm sm:text-base lg:text-lg">
-                    Your algorithmic trading dashboard is ready. Choose where you'd like to start.
-                  </p>
-                </div>
-                
-                {/* Quick Action in Banner */}
-                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
-                  <Button asChild className="bg-white text-green-600 hover:bg-green-50 font-medium">
-                    <a href="/dashboard">Start Trading</a>
-                  </Button>
-                  <Button asChild variant="outline" className="border-2 border-white bg-white/10 text-white hover:bg-white hover:text-green-600 font-medium">
-                    <a href="/strategies">View Strategies</a>
-                  </Button>
-                </div>
+              {/* Quick Action in Banner */}
+              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+                <Button asChild className="bg-white text-green-600 hover:bg-green-50 font-medium">
+                  <a href="/dashboard">Start Trading</a>
+                </Button>
+                <Button asChild variant="outline" className="border-2 border-white bg-white/10 text-white hover:bg-white hover:text-green-600 font-medium">
+                  <a href="/strategies">View Strategies</a>
+                </Button>
               </div>
             </div>
-          </div>
-
-          {/* Stats Section - 4 Tiles Layout */}
-          <div className="space-y-4">
-            <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">Portfolio Value</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {statsLoading ? "..." : `₹${portfolioStats?.totalValue?.toLocaleString('en-IN') || '2,45,680'}`}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                    <TrendingUp className="h-6 w-6 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">Active Strategies</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {statsLoading ? "..." : portfolioStats?.activeStrategies || 0}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                    <Settings className="h-6 w-6 text-blue-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">Today's P&L</p>
-                    <p className={`text-2xl font-bold ${
-                      statsLoading ? 'text-slate-900' : 
-                      (portfolioStats?.todaysPnL || 0) >= 0 ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      {statsLoading ? "..." : 
-                        `${(portfolioStats?.todaysPnL || 0) >= 0 ? '+' : ''}₹${portfolioStats?.todaysPnL?.toLocaleString('en-IN') || '3,450'}`
-                      }
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                    <Target className="h-6 w-6 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">Win Rate</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {statsLoading ? "..." : `${portfolioStats?.winRate?.toFixed(1) || '73.5'}%`}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                    <BarChart3 className="h-6 w-6 text-purple-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
 
