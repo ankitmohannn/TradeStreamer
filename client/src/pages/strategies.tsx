@@ -233,6 +233,103 @@ export default function Strategies() {
     setCategory("custom");
   };
 
+  // Function to generate realistic trade data
+  const generateTradeData = (totalTrades: number, winningTrades: number) => {
+    const trades = [];
+    const startDate = new Date('2022-01-01');
+    const endDate = new Date('2022-12-31');
+    const basePrice = 23500; // Base price for the symbol
+    
+    for (let i = 0; i < totalTrades; i++) {
+      const isWinning = i < winningTrades;
+      
+      // Generate entry date
+      const entryDate = new Date(startDate);
+      const dayRange = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      entryDate.setDate(entryDate.getDate() + Math.floor(Math.random() * dayRange));
+      
+      // Generate exit date (1-10 days after entry)
+      const exitDate = new Date(entryDate);
+      const duration = Math.floor(Math.random() * 10) + 1;
+      exitDate.setDate(exitDate.getDate() + duration);
+      
+      const signal = Math.random() > 0.5 ? 'BUY' : 'SELL';
+      const entryPrice = basePrice + (Math.random() - 0.5) * 1000;
+      
+      // Generate price movement based on winning/losing
+      const priceMove = isWinning ? 
+        (Math.random() * 200 + 50) * (signal === 'BUY' ? 1 : -1) :
+        (Math.random() * 150 + 25) * (signal === 'BUY' ? -1 : 1);
+      const exitPrice = entryPrice + priceMove;
+      
+      const quantity = Math.floor(Math.random() * 5) + 1;
+      const pnl = (exitPrice - entryPrice) * quantity * (signal === 'BUY' ? 1 : -1);
+      const pnlPercent = (pnl / (entryPrice * quantity)) * 100;
+      
+      trades.push({
+        id: i + 1,
+        entryDate,
+        exitDate,
+        signal,
+        entryPrice,
+        exitPrice,
+        quantity,
+        pnl,
+        pnlPercent,
+        duration,
+        isWinning
+      });
+    }
+    
+    // Sort trades by entry date
+    return trades.sort((a, b) => a.entryDate.getTime() - b.entryDate.getTime());
+  };
+
+  // Function to generate performance data from trades
+  const generatePerformanceFromTrades = (trades: any[]) => {
+    const performanceData = [];
+    let portfolioValue = 100000; // Starting capital
+    let peak = 100000; // Track peak for drawdown calculation
+    const startDate = new Date('2022-01-01');
+    const endDate = new Date('2022-12-31');
+    
+    // Create a map of trade P&L by date
+    const tradesByDate = new Map();
+    trades.forEach(trade => {
+      const exitDateStr = trade.exitDate.toISOString().split('T')[0];
+      if (!tradesByDate.has(exitDateStr)) {
+        tradesByDate.set(exitDateStr, 0);
+      }
+      tradesByDate.set(exitDateStr, tradesByDate.get(exitDateStr) + trade.pnl);
+    });
+    
+    // Generate daily performance data
+    for (let date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
+      const dateStr = date.toISOString().split('T')[0];
+      
+      // Apply trade P&L if any trades closed on this date
+      if (tradesByDate.has(dateStr)) {
+        portfolioValue += tradesByDate.get(dateStr);
+      }
+      
+      // Update peak for drawdown calculation
+      if (portfolioValue > peak) {
+        peak = portfolioValue;
+      }
+      
+      // Calculate drawdown as percentage from peak
+      const drawdown = ((portfolioValue - peak) / peak) * 100;
+      
+      performanceData.push({
+        date: dateStr,
+        equity: Math.round(portfolioValue),
+        drawdown: Math.min(0, drawdown) // Ensure drawdown is negative or zero
+      });
+    }
+    
+    return performanceData;
+  };
+
   const handleRunBacktest = async () => {
     if (!strategyCode.trim()) {
       toast({
@@ -260,98 +357,26 @@ export default function Strategies() {
       const totalTrades = Math.floor(Math.random() * 300) + 100;
       const winningTrades = Math.floor(totalTrades * (0.4 + Math.random() * 0.3));
       const losingTrades = totalTrades - winningTrades;
-      const netProfit = (Math.random() * 80000 - 20000);
-      const grossProfit = Math.abs(netProfit) + (Math.random() * 50000 + 10000);
-      const grossLoss = grossProfit - netProfit;
       
-      // Generate realistic performance data for the chart (like TradingView)
-      const performanceData = [];
-      let portfolioValue = 100000; // Starting capital
-      let peak = 100000; // Track peak for drawdown calculation
-      const startDate = new Date('2022-01-01');
+      // Generate trades first
+      const trades = generateTradeData(totalTrades, winningTrades);
       
-      // Create realistic trading periods with trends and reversals
-      const tradingPeriods = [
-        { days: 60, trend: 'up', volatility: 0.015 },     // Strong uptrend
-        { days: 45, trend: 'down', volatility: 0.02 },    // Drawdown period
-        { days: 30, trend: 'flat', volatility: 0.008 },   // Sideways
-        { days: 80, trend: 'up', volatility: 0.012 },     // Recovery
-        { days: 35, trend: 'down', volatility: 0.018 },   // Another drawdown
-        { days: 50, trend: 'up', volatility: 0.014 },     // Strong recovery
-        { days: 40, trend: 'flat', volatility: 0.01 },    // Consolidation
-        { days: 25, trend: 'down', volatility: 0.016 },   // Final drawdown
-      ];
+      // Calculate net profit from actual trades
+      const netProfit = trades.reduce((sum, trade) => sum + trade.pnl, 0);
+      const winningTradesPnl = trades.filter(t => t.pnl > 0).reduce((sum, trade) => sum + trade.pnl, 0);
+      const losingTradesPnl = Math.abs(trades.filter(t => t.pnl < 0).reduce((sum, trade) => sum + trade.pnl, 0));
+      const grossProfit = winningTradesPnl;
+      const grossLoss = losingTradesPnl;
       
-      let dayCounter = 0;
-      let currentPeriod = 0;
-      let periodDay = 0;
-      
-      for (let i = 0; i < 365 && currentPeriod < tradingPeriods.length; i++) {
-        const date = new Date(startDate);
-        date.setDate(date.getDate() + i);
-        
-        const period = tradingPeriods[currentPeriod];
-        
-        // Generate realistic daily returns based on current period
-        let baseReturn = 0;
-        switch (period.trend) {
-          case 'up':
-            baseReturn = 0.002 + (Math.random() * 0.004); // 0.2% to 0.6% daily
-            break;
-          case 'down':
-            baseReturn = -0.003 - (Math.random() * 0.005); // -0.3% to -0.8% daily
-            break;
-          case 'flat':
-            baseReturn = (Math.random() - 0.5) * 0.002; // -0.1% to +0.1% daily
-            break;
-        }
-        
-        // Add volatility and occasional large moves
-        const volatilityFactor = (Math.random() - 0.5) * period.volatility * 2;
-        const occasionalSpike = Math.random() < 0.05 ? (Math.random() - 0.5) * 0.03 : 0; // 5% chance of big move
-        
-        const dailyReturn = baseReturn + volatilityFactor + occasionalSpike;
-        portfolioValue *= (1 + dailyReturn);
-        
-        // Update peak for drawdown calculation
-        if (portfolioValue > peak) {
-          peak = portfolioValue;
-        }
-        
-        // Calculate drawdown as percentage from peak
-        const drawdown = ((portfolioValue - peak) / peak) * 100;
-        
-        performanceData.push({
-          date: date.toISOString().split('T')[0],
-          equity: Math.round(portfolioValue),
-          drawdown: Math.min(0, drawdown) // Ensure drawdown is negative or zero
-        });
-        
-        periodDay++;
-        if (periodDay >= period.days) {
-          currentPeriod++;
-          periodDay = 0;
-        }
-      }
-      
-      // Fill remaining days if needed
-      while (performanceData.length < 365) {
-        const lastEntry = performanceData[performanceData.length - 1];
-        const date = new Date(lastEntry.date);
-        date.setDate(date.getDate() + 1);
-        
-        const dailyReturn = (Math.random() - 0.5) * 0.01;
-        portfolioValue *= (1 + dailyReturn);
-        
-        if (portfolioValue > peak) peak = portfolioValue;
-        const drawdown = ((portfolioValue - peak) / peak) * 100;
-        
-        performanceData.push({
-          date: date.toISOString().split('T')[0],
-          equity: Math.round(portfolioValue),
-          drawdown: Math.min(0, drawdown)
-        });
-      }
+      // Generate performance data based on actual trades
+      const performanceData = generatePerformanceFromTrades(trades);
+      // Calculate metrics from actual trades
+      const maxWin = Math.max(...trades.map(t => t.pnl));
+      const maxLoss = Math.abs(Math.min(...trades.map(t => t.pnl)));
+      const avgWin = winningTrades > 0 ? grossProfit / winningTrades : 0;
+      const avgLoss = losingTrades > 0 ? grossLoss / losingTrades : 0;
+      const maxDrawdownValue = Math.min(...performanceData.map(d => d.drawdown));
+      const totalDaysInMarket = trades.reduce((sum, trade) => sum + trade.duration, 0);
       
       const mockResults = {
         totalTrades,
@@ -360,23 +385,24 @@ export default function Strategies() {
         netProfit: netProfit.toFixed(2),
         grossProfit: grossProfit.toFixed(2),
         grossLoss: grossLoss.toFixed(2),
-        maxDrawdown: (Math.random() * 25 + 5).toFixed(2),
-        profitFactor: (grossProfit / grossLoss).toFixed(2),
+        maxDrawdown: Math.abs(maxDrawdownValue).toFixed(2),
+        profitFactor: grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : '0.00',
         sharpeRatio: (Math.random() * 2.5 + 0.2).toFixed(2),
-        avgWin: (grossProfit / winningTrades).toFixed(2),
-        avgLoss: (grossLoss / losingTrades).toFixed(2),
+        avgWin: avgWin.toFixed(2),
+        avgLoss: avgLoss.toFixed(2),
         winRate: ((winningTrades / totalTrades) * 100).toFixed(1),
         avgTrade: (netProfit / totalTrades).toFixed(2),
-        maxWin: (Math.random() * 5000 + 1000).toFixed(2),
-        maxLoss: (Math.random() * 3000 + 500).toFixed(2),
-        period: "2022-01-01 to 2024-12-31",
+        maxWin: maxWin.toFixed(2),
+        maxLoss: maxLoss.toFixed(2),
+        period: "2022-01-01 to 2022-12-31",
         symbol: backtestSymbol,
         timeframe: backtestTimeframe,
         strategyName: backtestStrategyName,
         commission: (totalTrades * 2.5).toFixed(2),
-        totalDaysInMarket: Math.floor(Math.random() * 500) + 200,
-        avgDaysPerTrade: (Math.random() * 10 + 1).toFixed(1),
-        performanceData
+        totalDaysInMarket: totalDaysInMarket,
+        avgDaysPerTrade: (totalDaysInMarket / totalTrades).toFixed(1),
+        performanceData,
+        trades // Include trades data for consistency
       };
       
       setBacktestResults(mockResults);
@@ -1034,48 +1060,7 @@ export default function Strategies() {
                                     </tr>
                                   </thead>
                                   <tbody className="bg-white divide-y divide-slate-200">
-                                    {(() => {
-                                      // Generate realistic trade data based on backtest results
-                                      const trades = [];
-                                      const startDate = new Date('2022-01-01');
-                                      const basePrice = 23500; // Base price for the symbol
-                                      
-                                      for (let i = 0; i < backtestResults.totalTrades; i++) {
-                                        const isWinning = i < backtestResults.winningTrades;
-                                        const entryDate = new Date(startDate);
-                                        entryDate.setDate(entryDate.getDate() + Math.floor(Math.random() * 365));
-                                        
-                                        const exitDate = new Date(entryDate);
-                                        const duration = Math.floor(Math.random() * 10) + 1; // 1-10 days
-                                        exitDate.setDate(exitDate.getDate() + duration);
-                                        
-                                        const signal = Math.random() > 0.5 ? 'BUY' : 'SELL';
-                                        const entryPrice = basePrice + (Math.random() - 0.5) * 1000;
-                                        const priceMove = isWinning ? 
-                                          (Math.random() * 200 + 50) * (signal === 'BUY' ? 1 : -1) :
-                                          (Math.random() * 150 + 25) * (signal === 'BUY' ? -1 : 1);
-                                        const exitPrice = entryPrice + priceMove;
-                                        
-                                        const quantity = Math.floor(Math.random() * 5) + 1;
-                                        const pnl = (exitPrice - entryPrice) * quantity * (signal === 'BUY' ? 1 : -1);
-                                        const pnlPercent = (pnl / (entryPrice * quantity)) * 100;
-                                        
-                                        trades.push({
-                                          id: i + 1,
-                                          entryDate,
-                                          exitDate,
-                                          signal,
-                                          entryPrice,
-                                          exitPrice,
-                                          quantity,
-                                          pnl,
-                                          pnlPercent,
-                                          duration,
-                                          isWinning
-                                        });
-                                      }
-                                      
-                                      return trades.sort((a, b) => a.entryDate.getTime() - b.entryDate.getTime()).map((trade) => (
+                                    {backtestResults.trades && backtestResults.trades.map((trade: any) => (
                                         <tr key={trade.id} className="hover:bg-slate-50">
                                           <td className="px-4 py-3 text-sm text-slate-900">{trade.id}</td>
                                           <td className="px-4 py-3 text-sm text-slate-600">
@@ -1101,9 +1086,7 @@ export default function Strategies() {
                                           </td>
                                           <td className="px-4 py-3 text-sm text-slate-600">{trade.duration}d</td>
                                         </tr>
-                                      ));
-                                    })()
-                                    }
+                                      ))}
                                   </tbody>
                                 </table>
                               </div>
