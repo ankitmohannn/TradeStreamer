@@ -194,7 +194,7 @@ export default function Strategies() {
     <div className="min-h-screen bg-slate-50">
       <Header currentPage="/strategies" />
 
-      <div className="container mx-auto px-6 py-6">
+      <div className="w-full px-2 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           
           {/* Left Panel - Saved Strategies */}
