@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TrendingUp, Menu, Search, Filter, Download, Calendar, ArrowUpDown } from "lucide-react";
 import Header from "@/components/header";
+import WalletBalance from "@/components/wallet-balance";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 export default function TradeHistory() {
   const { toast } = useToast();
@@ -20,6 +22,11 @@ export default function TradeHistory() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("desc");
+  const [, setLocation] = useLocation();
+
+  const handleConnectBroker = () => {
+    setLocation('/broker-integration');
+  };
 
   // Fetch all trades
   const { data: tradesResponse = { trades: [], totalCount: 0 }, isLoading: tradesLoading } = useQuery<{ trades: Trade[], totalCount: number }>({
@@ -108,6 +115,14 @@ export default function TradeHistory() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-slate-900 mb-2">Trade History</h1>
           <p className="text-slate-600">Complete record of all your executed trades</p>
+        </div>
+
+        {/* Wallet Balance */}
+        <div className="mb-6">
+          <WalletBalance 
+            broker="dhan" 
+            onConnectBroker={handleConnectBroker}
+          />
         </div>
 
         {/* Summary Stats */}

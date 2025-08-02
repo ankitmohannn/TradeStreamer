@@ -73,6 +73,145 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Wallet balance endpoint
+  app.get('/api/broker/wallet-balance', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { broker } = req.query;
+      
+      // Get user's broker config
+      const configs = await storage.getBrokerConfigsByUser(userId);
+      const brokerConfig = configs.find(config => config.broker === (broker || 'dhan'));
+      
+      if (!brokerConfig) {
+        return res.status(404).json({ 
+          message: 'Broker not connected',
+          connected: false
+        });
+      }
+      
+      // Simulate fetching wallet balance from Dhan API
+      // In production, this would make actual API calls to Dhan
+      const walletData = {
+        success: true,
+        connected: true,
+        broker: brokerConfig.broker,
+        balance: {
+          availableMargin: 125000.50,
+          usedMargin: 24500.25,
+          totalBalance: 149500.75,
+          currency: 'INR'
+        },
+        lastUpdated: new Date().toISOString()
+      };
+      
+      res.json(walletData);
+    } catch (error) {
+      console.error("Error fetching wallet balance:", error);
+      res.status(500).json({ message: "Failed to fetch wallet balance" });
+    }
+  });
+
+  // Profile update endpoint
+  app.patch('/api/auth/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { firstName, lastName, email } = req.body;
+      
+      // Validate input
+      const updateData = {
+        firstName: firstName || null,
+        lastName: lastName || null,
+        email: email || null,
+        updatedAt: new Date()
+      };
+      
+      const updatedUser = await storage.updateUser(userId, updateData);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // Notifications endpoint
+  app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { limit = 20, offset = 0 } = req.query;
+      
+      // Simulate getting notifications
+      // In production, these would come from a notifications table
+      const notifications = [
+        {
+          id: 'notif_1',
+          type: 'trade_executed',
+          title: 'Trade Executed',
+          message: 'Your BUY order for NIFTY50 has been executed at ₹23,450.75',
+          timestamp: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+          read: false,
+          data: { symbol: 'NIFTY50', side: 'BUY', price: 23450.75 }
+        },
+        {
+          id: 'notif_2',
+          type: 'strategy_signal',
+          title: 'Strategy Signal',
+          message: 'EMA Golden Cross strategy generated a BUY signal for BANKNIFTY',
+          timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+          read: false,
+          data: { strategy: 'EMA Golden Cross', symbol: 'BANKNIFTY' }
+        },
+        {
+          id: 'notif_3',
+          type: 'broker_connected',
+          title: 'Broker Connected',
+          message: 'Successfully connected to Dhan broker',
+          timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+          read: true,
+          data: { broker: 'dhan' }
+        }
+      ];
+      
+      const paginatedNotifications = notifications.slice(Number(offset), Number(offset) + Number(limit));
+      
+      res.json({
+        notifications: paginatedNotifications,
+        totalCount: notifications.length,
+        unreadCount: notifications.filter(n => !n.read).length
+      });
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  // Mark notification as read
+  app.patch('/api/notifications/:id/read', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      // In production, this would update the notification in database
+      res.json({ success: true, id, read: true });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  // Mark all notifications as read
+  app.patch('/api/notifications/mark-all-read', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // In production, this would update all notifications in database
+      res.json({ success: true, message: 'All notifications marked as read' });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Failed to mark all notifications as read" });
+    }
+  });
+
   app.get('/api/pine-scripts', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
