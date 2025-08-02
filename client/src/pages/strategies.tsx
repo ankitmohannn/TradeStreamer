@@ -143,6 +143,17 @@ export default function Strategies() {
       return;
     }
 
+    // Check for name conflicts
+    const existingStrategy = strategies.find(s => s.name.toLowerCase() === strategyName.trim().toLowerCase() && s.id !== selectedStrategy);
+    if (existingStrategy) {
+      toast({
+        title: "Strategy Name Conflict",
+        description: "A strategy with this name already exists. Please choose a different name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     saveStrategyMutation.mutate({
       name: strategyName.trim(),
       code: strategyCode.trim(),
@@ -309,7 +320,29 @@ export default function Strategies() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="strategySelection">Load Strategy</Label>
+                      <Select value={selectedStrategy} onValueChange={(value) => {
+                        if (value === "new") {
+                          resetForm();
+                        } else {
+                          handleLoadStrategy(value);
+                        }
+                      }}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select or create new" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="new">Create New Strategy</SelectItem>
+                          {strategies.map((strategy) => (
+                            <SelectItem key={strategy.id} value={strategy.id}>
+                              {strategy.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div>
                       <Label htmlFor="strategyName">Strategy Name</Label>
                       <Input
@@ -357,9 +390,6 @@ export default function Strategies() {
                       >
                         <Save className="h-4 w-4" />
                         <span>Save Strategy</span>
-                      </Button>
-                      <Button variant="outline" onClick={resetForm}>
-                        New Strategy
                       </Button>
                     </div>
                     {selectedStrategy && (
