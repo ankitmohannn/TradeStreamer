@@ -5,9 +5,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
+import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import Strategies from "@/pages/strategies";
 import Analytics from "@/pages/analytics";
+import TradeHistory from "@/pages/trade-history";
 import { useAuth } from "@/hooks/useAuth";
 
 function Router() {
@@ -19,9 +21,11 @@ function Router() {
         <Route path="/" component={Landing} />
       ) : (
         <>
-          <Route path="/" component={Dashboard} />
+          <Route path="/" component={Home} />
+          <Route path="/dashboard" component={Dashboard} />
           <Route path="/strategies" component={Strategies} />
           <Route path="/analytics" component={Analytics} />
+          <Route path="/trade-history" component={TradeHistory} />
         </>
       )}
       <Route component={NotFound} />

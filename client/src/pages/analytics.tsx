@@ -104,15 +104,30 @@ export default function Analytics() {
               </div>
               <h1 className="ml-2 text-xl font-bold text-slate-900">Trade2Options</h1>
             </a>
+            <div className="hidden md:flex items-center space-x-6">
+              <nav className="flex space-x-6">
+                <a href="/" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Home</a>
+                <a href="/dashboard" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Trade Section</a>
+                <a href="/strategies" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Strategies</a>
+                <a href="/analytics" className="text-slate-900 font-medium border-b-2 border-green-500 pb-2">Analytics</a>
+                <a href="/trade-history" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Trade History</a>
+              </nav>
+            </div>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={() => window.location.href = "/"}
-            className="flex items-center space-x-2"
-          >
-            <TrendingUp className="h-4 w-4" />
-            <span>Back to Dashboard</span>
-          </Button>
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 bg-slate-100 rounded-lg px-3 py-2">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-sm font-medium text-slate-700">Live</span>
+            </div>
+            <button 
+              onClick={() => window.location.href = "/api/logout"}
+              className="text-slate-600 hover:text-slate-900 transition duration-200 p-1"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
         </div>
       </header>
 
