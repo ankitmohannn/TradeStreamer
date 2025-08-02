@@ -9,7 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { useToast } from "@/hooks/use-toast";
-import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus, Terminal } from "lucide-react";
+import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus, Terminal, TrendingDown, Bitcoin, DollarSign, Fuel, Newspaper } from "lucide-react";
 import Header from "@/components/header";
 
 export default function Home() {
@@ -219,6 +219,171 @@ export default function Home() {
               </CardContent>
             </a>
           </Card>
+        </div>
+
+        {/* Market News Section */}
+        <div className="mt-12">
+          <div className="flex items-center mb-6">
+            <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+              <Newspaper className="h-5 w-5 text-orange-600" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900">Market News & Updates</h2>
+          </div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Indian Markets */}
+            <Card className="border-slate-200 shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center text-lg">
+                  <div className="w-6 h-6 bg-blue-100 rounded flex items-center justify-center mr-2">
+                    <BarChart3 className="h-4 w-4 text-blue-600" />
+                  </div>
+                  Indian Markets
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border">
+                    <div>
+                      <p className="font-semibold text-slate-900">NIFTY 50</p>
+                      <p className="text-sm text-slate-600">NSE Index</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-lg">24,565.35</p>
+                      <div className="flex items-center">
+                        <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                        <span className="text-sm text-red-600 font-medium">-0.82% (-203pts)</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border">
+                    <div>
+                      <p className="font-semibold text-slate-900">SENSEX</p>
+                      <p className="text-sm text-slate-600">BSE Index</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-lg">80,600</p>
+                      <div className="flex items-center">
+                        <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                        <span className="text-sm text-red-600 font-medium">-0.72%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="bg-amber-50 p-3 rounded-lg border border-amber-200">
+                  <p className="text-sm text-amber-800 font-medium mb-1">Market Update</p>
+                  <p className="text-xs text-amber-700">
+                    Markets under pressure due to 25% US tariff concerns on Indian imports. FII selling ₹56B, offset by DII inflows of ₹63.7B.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Global Assets */}
+            <Card className="border-slate-200 shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center text-lg">
+                  <div className="w-6 h-6 bg-green-100 rounded flex items-center justify-center mr-2">
+                    <TrendingUp className="h-4 w-4 text-green-600" />
+                  </div>
+                  Global Assets
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border">
+                    <div>
+                      <p className="font-semibold text-slate-900">Bitcoin</p>
+                      <p className="text-sm text-slate-600">BTC/USD</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-lg">$98,000+</p>
+                      <div className="flex items-center">
+                        <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                        <span className="text-sm text-green-600 font-medium">Near $100K</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border">
+                    <div>
+                      <p className="font-semibold text-slate-900">Gold</p>
+                      <p className="text-sm text-slate-600">XAU/USD</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-lg">Above 50MA</p>
+                      <div className="flex items-center">
+                        <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                        <span className="text-sm text-green-600 font-medium">Bullish Setup</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border">
+                    <div>
+                      <p className="font-semibold text-slate-900">Crude Oil</p>
+                      <p className="text-sm text-slate-600">WTI/Bbl</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-lg">$67.28</p>
+                      <div className="flex items-center">
+                        <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                        <span className="text-sm text-red-600 font-medium">-3.00%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                  <p className="text-sm text-blue-800 font-medium mb-1">Global Outlook</p>
+                  <p className="text-xs text-blue-700">
+                    Bitcoin inches closer to $100K milestone. Gold breaks 50DMA resistance. Oil faces headwinds from demand concerns.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Quick Market Insights */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <Card className="border-slate-200 shadow-sm bg-gradient-to-br from-red-50 to-red-100">
+              <CardContent className="p-4">
+                <div className="flex items-center mb-2">
+                  <TrendingDown className="h-5 w-5 text-red-600 mr-2" />
+                  <h3 className="font-semibold text-red-900">Market Pressure</h3>
+                </div>
+                <p className="text-sm text-red-800">
+                  US tariff concerns affecting Indian exporters. Pharma, textiles, electronics under pressure.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="border-slate-200 shadow-sm bg-gradient-to-br from-green-50 to-green-100">
+              <CardContent className="p-4">
+                <div className="flex items-center mb-2">
+                  <Bitcoin className="h-5 w-5 text-green-600 mr-2" />
+                  <h3 className="font-semibold text-green-900">Crypto Rally</h3>
+                </div>
+                <p className="text-sm text-green-800">
+                  Bitcoin maintaining strong uptrend with bullish RSI and MACD signals. $100K target in sight.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="border-slate-200 shadow-sm bg-gradient-to-br from-blue-50 to-blue-100">
+              <CardContent className="p-4">
+                <div className="flex items-center mb-2">
+                  <DollarSign className="h-5 w-5 text-blue-600 mr-2" />
+                  <h3 className="font-semibold text-blue-900">FII vs DII</h3>
+                </div>
+                <p className="text-sm text-blue-800">
+                  Foreign investors sold ₹56B while domestic investors provided support with ₹63.7B inflows.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* Features Overview */}
