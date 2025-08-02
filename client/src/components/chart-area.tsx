@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Play, BarChart3, TrendingUp } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -12,6 +12,14 @@ import type { PineScript } from "@shared/schema";
 
 interface ChartAreaProps {
   selectedIndex: string;
+}
+
+interface LivePrice {
+  symbol: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  lastUpdated: string;
 }
 
 export default function ChartArea({ selectedIndex }: ChartAreaProps) {
@@ -30,6 +38,18 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
       if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
       return response.json();
     },
+  });
+
+  // Fetch live price data for current index
+  const { data: livePrice } = useQuery<LivePrice>({
+    queryKey: ["/api/live-price", selectedIndex],
+    queryFn: async () => {
+      const response = await fetch(`/api/live-price/${selectedIndex}`);
+      if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
+      return response.json();
+    },
+    refetchInterval: 5000, // Update every 5 seconds
+    retry: 1,
   });
 
   const toggleIndicator = (indicator: string) => {
@@ -102,10 +122,32 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
                 {getIndexDisplayName(selectedIndex)}
               </h2>
               <div className="flex items-center space-x-2">
-                <span className="text-2xl font-bold text-green-600">19,845.50</span>
-                <span className="text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full">
-                  +245.80 (+1.25%)
-                </span>
+                {livePrice ? (
+                  <>
+                    <span className={`text-2xl font-bold ${
+                      livePrice.change >= 0 ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                      {livePrice.price.toLocaleString('en-IN', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      })}
+                    </span>
+                    <span className={`text-sm px-2 py-1 rounded-full ${
+                      livePrice.change >= 0 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {livePrice.change >= 0 ? '+' : ''}{livePrice.change.toFixed(2)} ({livePrice.changePercent >= 0 ? '+' : ''}{livePrice.changePercent.toFixed(2)}%)
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-2xl font-bold text-slate-400">---.--</span>
+                    <span className="text-sm bg-slate-100 text-slate-600 px-2 py-1 rounded-full">
+                      Loading...
+                    </span>
+                  </>
+                )}
               </div>
             </div>
             <div className="flex items-center space-x-2">
