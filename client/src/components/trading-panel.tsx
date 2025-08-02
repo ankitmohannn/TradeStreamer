@@ -2,13 +2,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowUp, ArrowDown, X } from "lucide-react";
+import { ArrowUp, ArrowDown, X, Activity, Zap, TrendingUp, TrendingDown } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import type { Position, Trade } from "@shared/schema";
+import { signalProcessor, type TradingSignal } from "@/lib/signal-processor";
+import type { Position, Trade, PineScript } from "@shared/schema";
 
 interface TradingPanelProps {
   selectedIndex: string;
@@ -20,6 +22,9 @@ interface TradingPanelProps {
 export default function TradingPanel({ selectedIndex, selectedBroker }: TradingPanelProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [liveSignals, setLiveSignals] = useState<TradingSignal[]>([]);
+  const [liveTrades, setLiveTrades] = useState<any[]>([]);
+  const [signalProcessorActive, setSignalProcessorActive] = useState(false);
 
   // Fetch active positions and trades
   const { data: positions = [] } = useQuery<Position[]>({
@@ -28,6 +33,16 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   
   const { data: tradesResponse = { trades: [], totalCount: 0 } } = useQuery<{ trades: Trade[], totalCount: number }>({
     queryKey: ["/api/trades"],
+  });
+  
+  // Fetch active strategies for this index
+  const { data: activeStrategies = [] } = useQuery<PineScript[]>({
+    queryKey: ["/api/pine-scripts", selectedIndex],
+    queryFn: async () => {
+      const response = await fetch(`/api/pine-scripts?index=${selectedIndex}&active=true`);
+      if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
+      return response.json();
+    },
   });
   
   const trades = tradesResponse.trades;
@@ -128,11 +143,90 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
     trade.source === 'MANUAL'
   );
 
-  // Filter active algo trades by source and status
-  const activeAlgoTrades = trades.filter(trade => 
+  // Combine database trades with live trades from signal processor
+  const databaseAlgoTrades = trades.filter(trade => 
     (trade.status === 'EXECUTED' || trade.status === 'OPEN') &&
     (trade.source === 'WEBHOOK' || trade.source === 'STRATEGY')
   );
+  
+  const activeAlgoTrades = [...databaseAlgoTrades, ...liveTrades];
+
+  // Setup signal processor integration
+  useEffect(() => {
+    // Configure signal processor for current index and broker
+    signalProcessor.configure({
+      autoExecute: signalProcessorActive,
+      defaultQuantity: 1,
+      riskPercentage: 2,
+      broker: selectedBroker
+    });
+
+    // Activate strategies for current index
+    activeStrategies.forEach(strategy => {
+      if (strategy.isActive) {
+        signalProcessor.activateStrategy(strategy.id);
+      }
+    });
+
+    return () => {
+      // Cleanup: deactivate all strategies
+      activeStrategies.forEach(strategy => {
+        signalProcessor.deactivateStrategy(strategy.id);
+      });
+    };
+  }, [selectedIndex, selectedBroker, signalProcessorActive, activeStrategies]);
+
+  // Simulate live signal generation for demo (remove in production)
+  useEffect(() => {
+    if (!signalProcessorActive || activeStrategies.length === 0) return;
+
+    const interval = setInterval(() => {
+      // Generate test signal from active strategy
+      const randomStrategy = activeStrategies[Math.floor(Math.random() * activeStrategies.length)];
+      if (randomStrategy && Math.random() > 0.7) { // 30% chance every 10 seconds
+        const testSignal = signalProcessor.generateTestSignal(randomStrategy.id, selectedIndex);
+        
+        // Add to live signals
+        setLiveSignals(prev => [testSignal, ...prev.slice(0, 4)]); // Keep last 5 signals
+        
+        // Process the signal
+        signalProcessor.processSignal(testSignal).then(() => {
+          // Add to live trades
+          const liveTrade = {
+            id: `live_${Date.now()}`,
+            symbol: testSignal.symbol,
+            side: testSignal.action,
+            quantity: testSignal.quantity,
+            entryPrice: testSignal.price.toFixed(2),
+            source: 'STRATEGY',
+            status: 'EXECUTED',
+            createdAt: testSignal.timestamp.toISOString(),
+            strategyId: testSignal.strategyId,
+            isLive: true
+          };
+          
+          setLiveTrades(prev => [liveTrade, ...prev.slice(0, 9)]); // Keep last 10 live trades
+          
+          toast({
+            title: "Live Signal Executed",
+            description: `${testSignal.action} ${testSignal.symbol} at ₹${testSignal.price.toFixed(2)}`,
+          });
+        });
+      }
+    }, 10000); // Check every 10 seconds
+
+    return () => clearInterval(interval);
+  }, [signalProcessorActive, activeStrategies, selectedIndex, toast]);
+
+  const toggleSignalProcessor = () => {
+    setSignalProcessorActive(!signalProcessorActive);
+    toast({
+      title: signalProcessorActive ? "Signal Processor Deactivated" : "Signal Processor Activated",
+      description: signalProcessorActive 
+        ? "Live strategy signals are now disabled" 
+        : "Live strategy signals are now active",
+    });
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -214,16 +308,68 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-slate-900">Active Algo Trades</h3>
-            <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
-              {activeAlgoTrades.length} active
-            </span>
+            <div className="flex items-center space-x-2">
+              <h3 className="text-lg font-semibold text-slate-900">Active Algo Trades</h3>
+              {signalProcessorActive && (
+                <Badge className="bg-green-500 text-white">
+                  <Activity className="h-3 w-3 mr-1" />
+                  Live
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
+                {activeAlgoTrades.length} active
+              </span>
+              <div className="flex items-center space-x-2">
+                <Label htmlFor="signal-processor" className="text-xs text-slate-600">
+                  Live Signals
+                </Label>
+                <Switch
+                  id="signal-processor"
+                  checked={signalProcessorActive}
+                  onCheckedChange={toggleSignalProcessor}
+                  disabled={activeStrategies.length === 0}
+                />
+              </div>
+            </div>
           </div>
+          
+          {/* Live Signals Display */}
+          {liveSignals.length > 0 && (
+            <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-blue-900">Recent Signals</span>
+                <Zap className="h-4 w-4 text-blue-600" />
+              </div>
+              <div className="space-y-1">
+                {liveSignals.slice(0, 3).map((signal) => (
+                  <div key={signal.id} className="flex items-center justify-between text-xs">
+                    <div className="flex items-center space-x-2">
+                      {signal.action === 'BUY' ? (
+                        <TrendingUp className="h-3 w-3 text-green-600" />
+                      ) : (
+                        <TrendingDown className="h-3 w-3 text-red-600" />
+                      )}
+                      <span className="font-medium">{signal.action}</span>
+                      <span>{signal.symbol}</span>
+                    </div>
+                    <span className="text-blue-700">₹{signal.price.toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           
           {activeAlgoTrades.length > 0 ? (
             <div className="space-y-2 max-h-80 overflow-y-auto">
               {activeAlgoTrades.map((trade) => (
-                <div key={trade.id} className="flex items-center justify-between p-3 bg-purple-50 rounded-lg border">
+                <div 
+                  key={trade.id} 
+                  className={`flex items-center justify-between p-3 rounded-lg border ${
+                    trade.isLive ? 'bg-green-50 border-green-200 animate-pulse' : 'bg-purple-50 border-purple-200'
+                  }`}
+                >
                   <div className="flex-1">
                     <div className="flex items-center space-x-2">
                       <span className="font-medium text-sm">{trade.symbol}</span>
@@ -235,6 +381,11 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
                       <span className="text-xs bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
                         {trade.source}
                       </span>
+                      {trade.isLive && (
+                        <Badge className="bg-green-500 text-white text-xs">
+                          LIVE
+                        </Badge>
+                      )}
                     </div>
                     <div className="text-xs text-slate-600 mt-1">
                       Qty: {trade.quantity} | Entry: ₹{parseFloat(trade.entryPrice).toLocaleString()}
@@ -246,7 +397,7 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => exitTradeMutation.mutate(trade.id)}
+                    onClick={() => trade.isLive ? setLiveTrades(prev => prev.filter(t => t.id !== trade.id)) : exitTradeMutation.mutate(trade.id)}
                     disabled={exitTradeMutation.isPending}
                     className="h-8 w-8 p-0 hover:bg-red-50 hover:border-red-200"
                   >
@@ -258,9 +409,23 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
           ) : (
             <div className="text-center text-slate-500 py-8 text-sm">
               <div className="mb-2">No active algo trades</div>
-              <div className="text-xs text-slate-400">
-                Active strategy and webhook trades will appear here
+              <div className="text-xs text-slate-400 mb-4">
+                {activeStrategies.length === 0 
+                  ? "No active strategies found for this index"
+                  : "Toggle live signals to start receiving strategy trades"
+                }
               </div>
+              {activeStrategies.length > 0 && !signalProcessorActive && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleSignalProcessor}
+                  className="flex items-center space-x-2"
+                >
+                  <Activity className="h-4 w-4" />
+                  <span>Enable Live Signals</span>
+                </Button>
+              )}
             </div>
           )}
         </CardContent>

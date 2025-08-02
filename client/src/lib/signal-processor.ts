@@ -95,9 +95,23 @@ export class SignalProcessor {
   // Execute trade based on signal
   private async executeTrade(tradeId: string, signal: TradingSignal): Promise<void> {
     try {
+      // Map signal action to broker-compatible side
+      const mapActionToSide = (action: string): 'BUY' | 'SELL' => {
+        switch (action) {
+          case 'ENTRY':
+          case 'BUY':
+            return 'BUY';
+          case 'EXIT':
+          case 'SELL':
+            return 'SELL';
+          default:
+            return 'BUY';
+        }
+      };
+
       const tradeRequest: BrokerTradeRequest = {
         symbol: signal.symbol,
-        side: signal.action,
+        side: mapActionToSide(signal.action),
         quantity: signal.quantity || this.config.defaultQuantity,
         orderType: 'MARKET', // Default to market order
         broker: this.config.broker

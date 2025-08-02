@@ -15,6 +15,7 @@ const Strategies = lazy(() => import("@/pages/strategies"));
 const Analytics = lazy(() => import("@/pages/analytics"));
 const TradeHistory = lazy(() => import("@/pages/trade-history"));
 const BrokerIntegration = lazy(() => import("@/pages/broker-integration"));
+const PaperTrading = lazy(() => import("@/pages/paper-trading"));
 
 // Loading component for lazy-loaded pages
 function PageLoader() {
@@ -41,6 +42,7 @@ function Router() {
             <Route path="/" component={Home} />
             <Route path="/dashboard" component={Dashboard} />
             <Route path="/strategies" component={Strategies} />
+            <Route path="/paper-trading" component={PaperTrading} />
             <Route path="/analytics" component={Analytics} />
             <Route path="/trade-history" component={TradeHistory} />
             <Route path="/broker-integration" component={BrokerIntegration} />

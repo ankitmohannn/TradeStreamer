@@ -35,6 +35,7 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
   const navigationItems = [
     { href: "/dashboard", label: "Trade Section" },
     { href: "/strategies", label: "Strategies" },
+    { href: "/paper-trading", label: "Paper Trading" },
     { href: "/analytics", label: "Analytics" },
     { href: "/trade-history", label: "Trade History" },
     { href: "/broker-integration", label: "Broker Setup" },
