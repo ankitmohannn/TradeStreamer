@@ -145,9 +145,11 @@ export default function Strategies() {
     onSuccess: (data) => {
       toast({
         title: "Default Strategies Added",
-        description: `${data.count} default trading strategies have been added to your collection`,
+        description: `${data.count || 5} default trading strategies have been added to your collection`,
       });
+      // Force refetch of strategies
       queryClient.invalidateQueries({ queryKey: ["/api/pine-scripts"] });
+      queryClient.refetchQueries({ queryKey: ["/api/pine-scripts"] });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -360,7 +362,7 @@ export default function Strategies() {
                         <span>Your Strategies</span>
                       </CardTitle>
                       <div className="flex items-center space-x-3">
-                        {strategies.length === 0 && (
+                        {!strategies.some(s => s.category === 'default') && (
                           <Button 
                             onClick={() => initDefaultStrategiesMutation.mutate()}
                             disabled={initDefaultStrategiesMutation.isPending}
