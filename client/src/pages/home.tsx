@@ -1,13 +1,20 @@
 import { useAuth } from "@/hooks/useAuth";
-import type { User } from "@shared/schema";
-import { Card, CardContent } from "@/components/ui/card";
+import type { User, PineScript } from "@shared/schema";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { useQuery } from "@tanstack/react-query";
+import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus } from "lucide-react";
 import Header from "@/components/header";
 
 export default function Home() {
   const { user } = useAuth();
   const typedUser = user as User | undefined;
+
+  // Fetch saved strategies
+  const { data: strategies = [] } = useQuery<PineScript[]>({
+    queryKey: ["/api/pine-scripts"],
+  });
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -17,8 +24,9 @@ export default function Home() {
       <main className="container mx-auto px-6 py-8">
         {/* Hero Section with Welcome Banner and Stats */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-          {/* Welcome Banner */}
-          <div className="lg:col-span-2">
+          {/* Left Column - Welcome Banner and Strategies */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Welcome Banner */}
             <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
               {/* Background Pattern */}
               <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
@@ -48,6 +56,80 @@ export default function Home() {
                 </div>
               </div>
             </div>
+
+            {/* Saved Strategies Section */}
+            <Card className="border-slate-200 shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                <CardTitle className="text-lg font-semibold flex items-center space-x-2">
+                  <Code className="h-5 w-5 text-blue-600" />
+                  <span>Saved Strategies</span>
+                </CardTitle>
+                <Button asChild size="sm" className="h-8">
+                  <a href="/strategies" className="flex items-center space-x-1">
+                    <Plus className="h-4 w-4" />
+                    <span>New</span>
+                  </a>
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {strategies.length > 0 ? (
+                  <div className="space-y-3">
+                    {strategies.slice(0, 4).map((strategy) => (
+                      <div
+                        key={strategy.id}
+                        className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border hover:bg-slate-100 transition-colors"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-medium text-sm text-slate-900">{strategy.name}</h4>
+                              <Badge 
+                                variant={strategy.isActive ? "default" : "secondary"}
+                                className={strategy.isActive ? "bg-green-600" : "bg-slate-500"}
+                              >
+                                {strategy.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                            </div>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-1">
+                            {strategy.assignedIndex || "No index assigned"} • 
+                            {strategy.createdAt ? new Date(strategy.createdAt).toLocaleDateString() : ""}
+                          </p>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 w-7 p-0"
+                          >
+                            {strategy.isActive ? (
+                              <Pause className="h-3 w-3" />
+                            ) : (
+                              <Play className="h-3 w-3" />
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                    {strategies.length > 4 && (
+                      <div className="text-center pt-2">
+                        <Button asChild variant="outline" size="sm">
+                          <a href="/strategies">View All ({strategies.length})</a>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <Code className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+                    <p className="text-sm text-slate-600 mb-3">No strategies created yet</p>
+                    <Button asChild size="sm">
+                      <a href="/strategies">Create Your First Strategy</a>
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           {/* Stats Section - Vertical Layout */}
