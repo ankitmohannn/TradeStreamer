@@ -3,9 +3,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { Play, BarChart3, TrendingUp } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import TradingViewChart from "./tradingview-chart";
+import SignalChart, { TradingSignal } from "./signal-chart";
 import type { PineScript } from "@shared/schema";
 
 interface ChartAreaProps {
@@ -13,8 +15,11 @@ interface ChartAreaProps {
 }
 
 export default function ChartArea({ selectedIndex }: ChartAreaProps) {
-  const [timeframe, setTimeframe] = useState("1h");
+  const { toast } = useToast();
+  const [timeframe, setTimeframe] = useState("15");
   const [activeIndicators, setActiveIndicators] = useState<string[]>([]);
+  const [useSignalChart, setUseSignalChart] = useState(false);
+  const [signals, setSignals] = useState<TradingSignal[]>([]);
 
   // Fetch strategies for current index (for active indicator)
   const { data: indexStrategies = [] } = useQuery<PineScript[]>({
@@ -32,6 +37,21 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
         ? prev.filter(i => i !== indicator)
         : [...prev, indicator]
     );
+  };
+
+  const handleSignalClick = (signal: TradingSignal) => {
+    toast({
+      title: `${signal.type} Signal`,
+      description: `Price: ₹${signal.price.toFixed(2)} - ${signal.text || 'Trading signal'}`,
+    });
+  };
+
+  const handleNewSignal = (signal: TradingSignal) => {
+    setSignals(prev => [...prev, signal]);
+    toast({
+      title: "Signal Added",
+      description: `${signal.type} signal added at ₹${signal.price.toFixed(2)}`,
+    });
   };
 
   const indicators = [
@@ -72,59 +92,84 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
               </div>
             </div>
             <div className="flex items-center space-x-2">
+              <Button
+                variant={useSignalChart ? "default" : "outline"}
+                size="sm"
+                onClick={() => setUseSignalChart(!useSignalChart)}
+                className="flex items-center space-x-1"
+              >
+                {useSignalChart ? (
+                  <TrendingUp className="h-4 w-4" />
+                ) : (
+                  <BarChart3 className="h-4 w-4" />
+                )}
+                <span>{useSignalChart ? "Signal Chart" : "TradingView"}</span>
+              </Button>
               <Select value={timeframe} onValueChange={setTimeframe}>
                 <SelectTrigger className="w-20">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1m">1m</SelectItem>
-                  <SelectItem value="5m">5m</SelectItem>
-                  <SelectItem value="15m">15m</SelectItem>
-                  <SelectItem value="1h">1h</SelectItem>
-                  <SelectItem value="1d">1D</SelectItem>
+                  <SelectItem value="1">1m</SelectItem>
+                  <SelectItem value="5">5m</SelectItem>
+                  <SelectItem value="15">15m</SelectItem>
+                  <SelectItem value="60">1h</SelectItem>
+                  <SelectItem value="240">4h</SelectItem>
+                  <SelectItem value="1440">1D</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
           
           {/* Chart Container */}
-          <div className="h-96 bg-white rounded-lg relative overflow-hidden">
-            <TradingViewChart 
+          {useSignalChart ? (
+            <SignalChart 
               symbol={selectedIndex}
               interval={timeframe}
               height={384}
-              theme="light"
+              signals={signals}
+              onSignalClick={handleSignalClick}
+              enableSignalEntry={true}
             />
-            
-            {/* Chart Overlay Controls */}
-            <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
-              {indicators.map((indicator) => (
-                <Button
-                  key={indicator.id}
-                  variant="ghost"
-                  size="sm"
-                  className={`px-3 py-1 text-xs rounded-full transition ${
-                    activeIndicators.includes(indicator.id)
-                      ? 'bg-green-500 text-white'
-                      : 'bg-white bg-opacity-80 text-slate-700 hover:bg-green-100'
-                  }`}
-                  onClick={() => toggleIndicator(indicator.id)}
-                >
-                  {indicator.name}
-                </Button>
-              ))}
-            </div>
-            
-            {/* Active Strategies Indicator */}
-            {indexStrategies.filter(s => s.isActive).length > 0 && (
-              <div className="absolute top-4 right-4 z-10">
-                <Badge className="bg-green-500 text-white">
-                  <Play className="h-3 w-3 mr-1" />
-                  {indexStrategies.filter(s => s.isActive).length} Active
-                </Badge>
+          ) : (
+            <div className="h-96 bg-white rounded-lg relative overflow-hidden">
+              <TradingViewChart 
+                symbol={selectedIndex}
+                interval={timeframe === "1" ? "1m" : timeframe === "5" ? "5m" : timeframe === "15" ? "15m" : timeframe === "60" ? "1h" : timeframe === "240" ? "4h" : "1D"}
+                height={384}
+                theme="light"
+              />
+              
+              {/* Chart Overlay Controls */}
+              <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
+                {indicators.map((indicator) => (
+                  <Button
+                    key={indicator.id}
+                    variant="ghost"
+                    size="sm"
+                    className={`px-3 py-1 text-xs rounded-full transition ${
+                      activeIndicators.includes(indicator.id)
+                        ? 'bg-green-500 text-white'
+                        : 'bg-white bg-opacity-80 text-slate-700 hover:bg-green-100'
+                    }`}
+                    onClick={() => toggleIndicator(indicator.id)}
+                  >
+                    {indicator.name}
+                  </Button>
+                ))}
               </div>
-            )}
-          </div>
+              
+              {/* Active Strategies Indicator */}
+              {indexStrategies.filter(s => s.isActive).length > 0 && (
+                <div className="absolute top-4 right-4 z-10">
+                  <Badge className="bg-green-500 text-white">
+                    <Play className="h-3 w-3 mr-1" />
+                    {indexStrategies.filter(s => s.isActive).length} Active
+                  </Badge>
+                </div>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 
