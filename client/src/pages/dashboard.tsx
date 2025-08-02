@@ -7,9 +7,9 @@ import ChartArea from "@/components/chart-area";
 import TradingPanel from "@/components/trading-panel";
 import TradesTable from "@/components/trades-table";
 import SignalNotification from "@/components/signal-notification";
-import WebhookDemo from "@/components/webhook-demo";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Settings, BarChart3, Percent, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { TrendingUp, Settings, BarChart3, Percent, Menu, Code } from "lucide-react";
 import { useState } from "react";
 
 export default function Dashboard() {
@@ -75,8 +75,8 @@ export default function Dashboard() {
             </div>
             <div className="hidden md:flex items-center space-x-6">
               <nav className="flex space-x-6">
-                <a href="#" className="text-slate-900 font-medium border-b-2 border-green-500 pb-2">Dashboard</a>
-                <a href="#" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Strategies</a>
+                <a href="/" className="text-slate-900 font-medium border-b-2 border-green-500 pb-2">Dashboard</a>
+                <a href="/strategies" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Strategies</a>
                 <a href="#" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Analytics</a>
                 <a href="#" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Settings</a>
               </nav>
@@ -206,39 +206,30 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Webhook Demo and Trades Table */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <div>
-              <WebhookDemo />
-            </div>
-            <div className="lg:col-span-1">
-              {/* Quick Stats or Additional Info */}
-              <Card className="border-slate-200 shadow-sm h-full">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-slate-900 mb-4">Integration Guide</h3>
-                  <div className="space-y-3 text-sm text-slate-600">
-                    <div>
-                      <strong>Step 1:</strong> Use the webhook demo to test your integration
-                    </div>
-                    <div>
-                      <strong>Step 2:</strong> Copy the webhook URL for your TradingView alerts
-                    </div>
-                    <div>
-                      <strong>Step 3:</strong> Use the JSON format shown in TradingView messages
-                    </div>
-                    <div>
-                      <strong>Step 4:</strong> Monitor trades in the table below
-                    </div>
-                  </div>
-                  <div className="mt-4 p-3 bg-green-50 rounded-lg">
-                    <p className="text-xs text-green-800">
-                      <strong>Tip:</strong> Test with small lot sizes first before going live with your strategies.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+          {/* Quick Actions */}
+          <Card className="border-slate-200 shadow-sm mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-slate-900">Quick Actions</h3>
+                  <p className="text-sm text-slate-600 mt-1">Manage your trading strategies and test integrations</p>
+                </div>
+                <div className="flex space-x-3">
+                  <a 
+                    href="/strategies"
+                    className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  >
+                    <Code className="mr-2 h-4 w-4" />
+                    Strategy Lab
+                  </a>
+                  <Button variant="outline" className="flex items-center space-x-2">
+                    <BarChart3 className="h-4 w-4" />
+                    <span>Analytics</span>
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Trades Table */}
           <TradesTable />
