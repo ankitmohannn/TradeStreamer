@@ -27,7 +27,10 @@ export default function TradingViewChart({
     };
     
     const mappedSymbol = mapping[symbol.toUpperCase()];
-    console.log(`TradingView Symbol Mapping: ${symbol} -> ${mappedSymbol}`);
+    // Only log in development mode to avoid console clutter
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`TradingView Symbol Mapping: ${symbol} -> ${mappedSymbol}`);
+    }
     return mappedSymbol || 'NSE:NIFTY';
   };
 
@@ -37,18 +40,28 @@ export default function TradingViewChart({
   useEffect(() => {
     if (!containerRef.current) return;
 
-    console.log(`Loading TradingView chart for symbol: ${symbol} -> ${tradingViewSymbol}`);
+    // Only log in development mode
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`Loading TradingView chart for symbol: ${symbol} -> ${tradingViewSymbol}`);
+    }
 
     // Clear any existing content and TradingView widgets
     containerRef.current.innerHTML = '';
     
-    // Remove any existing TradingView scripts
-    const existingScripts = document.querySelectorAll('script[src*="tradingview"]');
-    existingScripts.forEach(script => {
-      if (script.innerHTML.includes(tradingViewSymbol)) {
-        script.remove();
+    // Remove any existing TradingView scripts with error handling
+    try {
+      const existingScripts = document.querySelectorAll('script[src*="tradingview"]');
+      existingScripts.forEach(script => {
+        if (script.innerHTML.includes(tradingViewSymbol)) {
+          script.remove();
+        }
+      });
+    } catch (error) {
+      // Silently handle script removal errors
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('Error removing existing TradingView scripts:', error);
       }
-    });
+    }
 
     // Create unique container for this widget instance
     const widgetContainer = document.createElement('div');
@@ -63,7 +76,7 @@ export default function TradingViewChart({
     script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
     script.async = true;
     
-    // Enhanced widget configuration with proper symbol
+    // Enhanced widget configuration with proper symbol and faster refresh
     const widgetConfig = {
       autosize: true,
       symbol: tradingViewSymbol,
@@ -83,19 +96,62 @@ export default function TradingViewChart({
       container_id: widgetId,
       studies: [
         "Volume@tv-basicstudies"
-      ]
+      ],
+      // Optimize for faster refresh rate like TradingView
+      datafeed: undefined, // Use default TradingView datafeed for real-time data
+      debug: false, // Disable debug mode to reduce console noise
+      custom_css_url: undefined,
+      loading_screen: { backgroundColor: "#ffffff" },
+      // Enhanced real-time data configuration
+      has_intraday: true,
+      has_weekly_and_monthly: true,
+      supported_resolutions: ["1", "5", "15", "30", "60", "240", "1D", "1W", "1M"]
     };
     
-    console.log('TradingView Widget Config:', widgetConfig);
-    script.innerHTML = JSON.stringify(widgetConfig);
+    // Only log in development mode
+    if (process.env.NODE_ENV === 'development') {
+      console.log('TradingView Widget Config:', widgetConfig);
+    }
+    
+    try {
+      script.innerHTML = JSON.stringify(widgetConfig);
+    } catch (error) {
+      // Handle JSON serialization errors silently
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error serializing TradingView config:', error);
+      }
+      return;
+    }
 
-    // Append script to the specific widget container
-    widgetContainer.appendChild(script);
+    // Append script to the specific widget container with error handling
+    try {
+      widgetContainer.appendChild(script);
+      
+      // Add error event listener to handle script loading errors
+      script.onerror = (error) => {
+        if (process.env.NODE_ENV === 'development') {
+          console.error('TradingView script loading error:', error);
+        }
+        // Silently handle the error in production
+      };
+      
+    } catch (error) {
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error appending TradingView script:', error);
+      }
+    }
 
-    // Cleanup function
+    // Cleanup function with error handling
     return () => {
-      if (containerRef.current) {
-        containerRef.current.innerHTML = '';
+      try {
+        if (containerRef.current) {
+          containerRef.current.innerHTML = '';
+        }
+      } catch (error) {
+        // Silently handle cleanup errors
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('Error during TradingView cleanup:', error);
+        }
       }
     };
   }, [symbol, interval, theme, tradingViewSymbol, widgetId]);
