@@ -92,6 +92,268 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initialize default strategies for user
+  app.post('/api/pine-scripts/init-defaults', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check if user already has default strategies
+      const existingStrategies = await storage.getPineScriptsByUser(userId);
+      const hasDefaults = existingStrategies.some(s => s.category === 'default');
+      
+      if (hasDefaults) {
+        return res.json({ message: 'Default strategies already initialized', count: 0 });
+      }
+
+      const defaultStrategies = [
+        {
+          userId,
+          name: "Uptrend Momentum Strategy",
+          category: "default",
+          description: "Identifies strong upward trends using EMA crossovers and momentum indicators",
+          assignedIndex: "NIFTY50",
+          timeframe: "15m",
+          code: `//@version=5
+strategy("Uptrend Momentum", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=20)
+
+// Input parameters
+ema_fast = input.int(9, "Fast EMA Period")
+ema_slow = input.int(21, "Slow EMA Period")
+rsi_length = input.int(14, "RSI Length")
+rsi_oversold = input.int(30, "RSI Oversold Level")
+
+// Calculate indicators
+ema9 = ta.ema(close, ema_fast)
+ema21 = ta.ema(close, ema_slow)
+rsi = ta.rsi(close, rsi_length)
+
+// Entry conditions for uptrend
+uptrend_condition = ta.crossover(ema9, ema21) and rsi > rsi_oversold and close > ema21
+
+// Exit conditions
+exit_condition = ta.crossunder(ema9, ema21) or rsi > 70
+
+// Strategy execution
+if uptrend_condition
+    strategy.entry("Long", strategy.long)
+    
+if exit_condition
+    strategy.close("Long")
+
+// Plot indicators
+plot(ema9, color=color.blue, title="EMA 9")
+plot(ema21, color=color.red, title="EMA 21")
+plotshape(uptrend_condition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green)`
+        },
+        {
+          userId,
+          name: "Downtrend Bear Strategy", 
+          category: "default",
+          description: "Capitalizes on downward trends using moving average reversals",
+          assignedIndex: "BANKNIFTY",
+          timeframe: "15m",
+          code: `//@version=5
+strategy("Downtrend Bear", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=20)
+
+// Input parameters
+sma_short = input.int(10, "Short SMA Period")
+sma_long = input.int(30, "Long SMA Period")
+rsi_length = input.int(14, "RSI Length")
+rsi_overbought = input.int(70, "RSI Overbought Level")
+
+// Calculate indicators
+sma10 = ta.sma(close, sma_short)
+sma30 = ta.sma(close, sma_long)
+rsi = ta.rsi(close, rsi_length)
+
+// Entry conditions for downtrend
+downtrend_condition = ta.crossunder(sma10, sma30) and rsi > rsi_overbought and close < sma30
+
+// Exit conditions
+exit_condition = ta.crossover(sma10, sma30) or rsi < 30
+
+// Strategy execution
+if downtrend_condition
+    strategy.entry("Short", strategy.short)
+    
+if exit_condition
+    strategy.close("Short")
+
+// Plot indicators
+plot(sma10, color=color.orange, title="SMA 10")
+plot(sma30, color=color.purple, title="SMA 30")
+plotshape(downtrend_condition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red)`
+        },
+        {
+          userId,
+          name: "Sideways Range Strategy",
+          category: "default", 
+          description: "Trades within defined ranges using Bollinger Bands and oscillators",
+          assignedIndex: "NIFTY50",
+          timeframe: "30m",
+          code: `//@version=5
+strategy("Sideways Range", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=15)
+
+// Input parameters
+bb_length = input.int(20, "Bollinger Bands Length")
+bb_mult = input.float(2.0, "Bollinger Bands Multiplier")
+rsi_length = input.int(14, "RSI Length")
+
+// Calculate indicators
+basis = ta.sma(close, bb_length)
+dev = bb_mult * ta.stdev(close, bb_length)
+upper_band = basis + dev
+lower_band = basis - dev
+rsi = ta.rsi(close, rsi_length)
+
+// Range conditions
+buy_condition = close <= lower_band and rsi < 35
+sell_condition = close >= upper_band and rsi > 65
+
+// Exit conditions
+exit_long = close >= basis or rsi > 70
+exit_short = close <= basis or rsi < 30
+
+// Strategy execution
+if buy_condition
+    strategy.entry("Range Long", strategy.long)
+if sell_condition
+    strategy.entry("Range Short", strategy.short)
+    
+if exit_long
+    strategy.close("Range Long")
+if exit_short
+    strategy.close("Range Short")
+
+// Plot indicators
+plot(basis, color=color.yellow, title="BB Middle")
+plot(upper_band, color=color.red, title="BB Upper")
+plot(lower_band, color=color.green, title="BB Lower")
+plotshape(buy_condition, title="Range Buy", style=shape.circle, location=location.belowbar, color=color.green)`
+        },
+        {
+          userId,
+          name: "EMA Golden Cross Strategy",
+          category: "default",
+          description: "Classic EMA crossover strategy with multiple timeframe confirmation",
+          assignedIndex: "NIFTY50",
+          timeframe: "15m",
+          code: `//@version=5
+strategy("EMA Golden Cross", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=25)
+
+// Input parameters
+ema_fast = input.int(12, "Fast EMA")
+ema_slow = input.int(26, "Slow EMA") 
+ema_filter = input.int(50, "Trend Filter EMA")
+
+// Calculate EMAs
+ema12 = ta.ema(close, ema_fast)
+ema26 = ta.ema(close, ema_slow)
+ema50 = ta.ema(close, ema_filter)
+
+// MACD for additional confirmation
+[macd_line, signal_line, _] = ta.macd(close, 12, 26, 9)
+
+// Entry conditions
+golden_cross = ta.crossover(ema12, ema26)
+death_cross = ta.crossunder(ema12, ema26)
+uptrend_filter = close > ema50
+downtrend_filter = close < ema50
+macd_bullish = macd_line > signal_line
+
+// Strategy execution
+if golden_cross and uptrend_filter and macd_bullish
+    strategy.entry("EMA Long", strategy.long)
+    
+if death_cross and downtrend_filter
+    strategy.entry("EMA Short", strategy.short)
+
+// Exit conditions
+if ta.crossunder(ema12, ema26)
+    strategy.close("EMA Long")
+if ta.crossover(ema12, ema26)
+    strategy.close("EMA Short")
+
+// Plot indicators
+plot(ema12, color=color.blue, title="EMA 12")
+plot(ema26, color=color.red, title="EMA 26")
+plot(ema50, color=color.gray, title="EMA 50")
+plotshape(golden_cross and uptrend_filter, title="Golden Cross", style=shape.triangleup, location=location.belowbar, color=color.yellow)`
+        },
+        {
+          userId,
+          name: "Support Resistance Volume Strategy",
+          category: "default",
+          description: "Combines support/resistance levels with volume analysis and candlestick patterns",
+          assignedIndex: "BANKNIFTY", 
+          timeframe: "15m",
+          code: `//@version=5
+strategy("Support Resistance Volume", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=20)
+
+// Input parameters
+lookback = input.int(20, "Lookback Period for S/R")
+volume_ma_length = input.int(20, "Volume MA Length")
+volume_threshold = input.float(1.5, "Volume Threshold Multiplier")
+
+// Calculate support and resistance
+pivot_high = ta.pivothigh(high, lookback, lookback)
+pivot_low = ta.pivotlow(low, lookback, lookback)
+
+// Volume analysis
+volume_ma = ta.sma(volume, volume_ma_length)
+high_volume = volume > volume_ma * volume_threshold
+
+// Candlestick patterns
+hammer = (close - low) > 2 * (high - close) and (close - low) > 0.6 * (high - low)
+doji = math.abs(close - open) <= (high - low) * 0.1
+bullish_engulfing = close[1] < open[1] and close > open and open < close[1] and close > open[1]
+
+// Support/Resistance breach conditions
+support_break = ta.crossunder(low, ta.valuewhen(pivot_low, low, 1))
+resistance_break = ta.crossover(high, ta.valuewhen(pivot_high, high, 1))
+
+// Entry conditions
+buy_signal = resistance_break and high_volume and (hammer or bullish_engulfing)
+sell_signal = support_break and high_volume
+
+// Strategy execution
+if buy_signal
+    strategy.entry("SR Long", strategy.long)
+if sell_signal  
+    strategy.entry("SR Short", strategy.short)
+
+// Exit conditions (profit target and stop loss)
+if strategy.position_size > 0
+    strategy.exit("Exit Long", "SR Long", profit=close * 0.02, loss=close * 0.01)
+if strategy.position_size < 0
+    strategy.exit("Exit Short", "SR Short", profit=close * 0.02, loss=close * 0.01)
+
+// Plot support/resistance levels
+plotshape(pivot_high, title="Resistance", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small)
+plotshape(pivot_low, title="Support", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small)
+plotshape(buy_signal, title="Volume Breakout Buy", style=shape.circle, location=location.belowbar, color=color.lime)
+plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, location=location.abovebar, color=color.fuchsia)`
+        }
+      ];
+
+      // Create all default strategies
+      const createdStrategies = [];
+      for (const strategy of defaultStrategies) {
+        const created = await storage.createPineScript(strategy);
+        createdStrategies.push(created);
+      }
+
+      res.json({ 
+        message: 'Default strategies initialized successfully', 
+        count: createdStrategies.length,
+        strategies: createdStrategies.map(s => ({ id: s.id, name: s.name, category: s.category }))
+      });
+    } catch (error) {
+      console.error("Error initializing default strategies:", error);
+      res.status(500).json({ message: "Failed to initialize default strategies" });
+    }
+  });
+
   app.post('/api/pine-scripts', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

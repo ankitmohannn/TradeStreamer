@@ -124,7 +124,7 @@ export default function Home() {
                     <Terminal className="h-4 w-4" />
                     <span className="text-sm font-medium">Terminal</span>
                   </Button>
-                  <span className="text-xs text-white opacity-90">
+                  <span className={`text-xs text-white opacity-90 ${!isAuthorized ? 'animate-blink' : ''}`}>
                     {isAuthorized ? 'authorized to trade' : 'unauthorised to trade'}
                   </span>
                 </div>

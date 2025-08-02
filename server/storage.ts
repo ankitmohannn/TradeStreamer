@@ -352,7 +352,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(brokerConfigs)
       .where(and(eq(brokerConfigs.id, id), eq(brokerConfigs.userId, userId)));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 }
 

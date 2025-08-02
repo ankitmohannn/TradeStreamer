@@ -136,6 +136,37 @@ export default function Strategies() {
     },
   });
 
+  // Initialize default strategies mutation
+  const initDefaultStrategiesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/pine-scripts/init-defaults", {});
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Default Strategies Added",
+        description: `${data.count} default trading strategies have been added to your collection`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/pine-scripts"] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => window.location.href = "/api/login", 500);
+        return;
+      }
+      toast({
+        title: "Initialization Failed",
+        description: "Failed to initialize default strategies. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSaveStrategy = () => {
     if (!strategyName.trim()) {
       toast({
@@ -328,10 +359,23 @@ export default function Strategies() {
                         <FileCode className="h-5 w-5" />
                         <span>Your Strategies</span>
                       </CardTitle>
-                      <Button onClick={() => setActiveTab("editor")} className="flex items-center space-x-2">
-                        <Plus className="h-4 w-4" />
-                        <span>New Strategy</span>
-                      </Button>
+                      <div className="flex items-center space-x-3">
+                        {strategies.length === 0 && (
+                          <Button 
+                            onClick={() => initDefaultStrategiesMutation.mutate()}
+                            disabled={initDefaultStrategiesMutation.isPending}
+                            variant="outline"
+                            className="flex items-center space-x-2"
+                          >
+                            <Target className="h-4 w-4" />
+                            <span>{initDefaultStrategiesMutation.isPending ? 'Adding...' : 'Add Defaults'}</span>
+                          </Button>
+                        )}
+                        <Button onClick={() => setActiveTab("editor")} className="flex items-center space-x-2">
+                          <Plus className="h-4 w-4" />
+                          <span>New Strategy</span>
+                        </Button>
+                      </div>
                     </div>
                   </CardHeader>
                   <CardContent>
