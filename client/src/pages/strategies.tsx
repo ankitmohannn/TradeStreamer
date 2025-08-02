@@ -195,9 +195,60 @@ export default function Strategies() {
       <Header currentPage="/strategies" />
 
       <div className="container mx-auto px-6 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           
-          {/* Left Panel - Strategy Editor */}
+          {/* Left Panel - Saved Strategies */}
+          <div className="lg:col-span-1">
+            <Card>
+              <CardHeader>
+                <CardTitle>Saved Strategies</CardTitle>
+                <p className="text-sm text-slate-600">
+                  Strategies for {selectedIndex}
+                </p>
+              </CardHeader>
+              <CardContent>
+                {strategies.length > 0 ? (
+                  <div className="space-y-2">
+                    {strategies.map((strategy) => (
+                      <div
+                        key={strategy.id}
+                        className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                          selectedStrategy === strategy.id
+                            ? 'bg-blue-50 border-blue-200'
+                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                        }`}
+                        onClick={() => handleLoadStrategy(strategy.id)}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-medium text-sm">{strategy.name}</h4>
+                            <div className="flex items-center space-x-2 mt-1">
+                              <Badge variant="outline" className="text-xs">
+                                {strategy.timeframe}
+                              </Badge>
+                              <Badge 
+                                variant={strategy.isActive ? "default" : "secondary"}
+                                className="text-xs"
+                              >
+                                {strategy.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                            </div>
+                          </div>
+                          <Edit className="h-4 w-4 text-slate-400" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center text-slate-500 py-4">
+                    <p className="text-sm">No strategies found for {selectedIndex}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Middle Panel - Chart & Editor */}
           <div className="lg:col-span-2 space-y-6">
             
             {/* Chart and Testing */}
@@ -328,59 +379,8 @@ export default function Strategies() {
             </Card>
           </div>
 
-          {/* Right Panel - Strategy List & Tools */}
-          <div className="space-y-6">
-            
-            {/* Saved Strategies */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Saved Strategies</CardTitle>
-                <p className="text-sm text-slate-600">
-                  Strategies for {selectedIndex}
-                </p>
-              </CardHeader>
-              <CardContent>
-                {strategies.length > 0 ? (
-                  <div className="space-y-2">
-                    {strategies.map((strategy) => (
-                      <div
-                        key={strategy.id}
-                        className={`p-3 rounded-lg border cursor-pointer transition-colors ${
-                          selectedStrategy === strategy.id
-                            ? 'bg-blue-50 border-blue-200'
-                            : 'bg-white border-slate-200 hover:bg-slate-50'
-                        }`}
-                        onClick={() => handleLoadStrategy(strategy.id)}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1">
-                            <h4 className="font-medium text-sm">{strategy.name}</h4>
-                            <div className="flex items-center space-x-2 mt-1">
-                              <Badge variant="outline" className="text-xs">
-                                {strategy.timeframe}
-                              </Badge>
-                              <Badge 
-                                variant={strategy.isActive ? "default" : "secondary"}
-                                className="text-xs"
-                              >
-                                {strategy.isActive ? "Active" : "Inactive"}
-                              </Badge>
-                            </div>
-                          </div>
-                          <Edit className="h-4 w-4 text-slate-400" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center text-slate-500 py-4">
-                    <p className="text-sm">No strategies found for {selectedIndex}</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Webhook Testing */}
+          {/* Right Panel - Webhook Testing */}
+          <div className="lg:col-span-1">
             <Tabs defaultValue="webhook">
               <TabsList className="grid w-full grid-cols-1">
                 <TabsTrigger value="webhook">Webhook Testing</TabsTrigger>
@@ -389,7 +389,6 @@ export default function Strategies() {
                 <WebhookDemo />
               </TabsContent>
             </Tabs>
-
           </div>
         </div>
       </div>
