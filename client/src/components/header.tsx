@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User } from "@shared/schema";
-import { TrendingUp, Menu, ChevronDown } from "lucide-react";
+import { TrendingUp, Menu, ChevronDown, User as UserIcon, Settings, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import NotificationMenu from "@/components/notification-menu";
 import ProfileEditModal from "@/components/profile-edit-modal";
 
@@ -42,22 +43,22 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
   ];
 
   return (
-    <header className="bg-white border-b border-slate-200 px-6 py-4">
+    <header className="bg-background/80 backdrop-blur-lg border-b border-border px-6 py-4 modern-card shadow-modern transition-smooth">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
           {onSidebarToggle && (
             <button
               onClick={onSidebarToggle}
-              className="lg:hidden p-2 rounded-lg hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg hover:bg-accent modern-card hover-lift transition-smooth"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5 text-foreground" />
             </button>
           )}
-          <a href="/" className="flex items-center cursor-pointer hover:opacity-80 transition-opacity">
-            <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
-              <TrendingUp className="h-4 w-4 text-white" />
+          <a href="/" className="flex items-center cursor-pointer hover:opacity-80 transition-smooth hover-lift">
+            <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center shadow-modern">
+              <TrendingUp className="h-5 w-5 text-white" />
             </div>
-            <h1 className="ml-2 text-xl font-bold text-slate-900">Trade2Options</h1>
+            <h1 className="ml-3 text-xl font-bold text-gradient">Trade2Options</h1>
           </a>
           <div className="hidden md:flex items-center space-x-6">
             <nav className="flex space-x-6">
@@ -65,10 +66,10 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`pb-2 transition duration-200 ${
+                  className={`pb-2 px-3 py-1 rounded-lg transition-smooth hover-lift ${
                     currentPage === item.href
-                      ? "text-slate-900 font-medium border-b-2 border-green-500"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "text-primary font-medium bg-gradient-to-r from-primary/10 to-secondary/10 border-b-2 border-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
                   }`}
                 >
                   {item.label}
@@ -77,11 +78,14 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
             </nav>
           </div>
         </div>
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2 bg-slate-100 rounded-lg px-3 py-2">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-sm font-medium text-slate-700">Live</span>
+        <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 gradient-success rounded-xl px-4 py-2 glass modern-card shadow-modern">
+            <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+            <span className="text-sm font-medium text-white">Live</span>
           </div>
+          
+          {/* Theme Toggle */}
+          <ThemeToggle />
           
           {/* Notification Menu */}
           <NotificationMenu />
@@ -89,62 +93,56 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
           {/* Profile Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center space-x-2 h-auto p-2">
+              <Button variant="ghost" className="flex items-center space-x-2 h-auto p-2 modern-card hover-lift transition-smooth">
                 {typedUser?.profileImageUrl ? (
                   <img 
                     src={typedUser.profileImageUrl} 
                     alt="Profile" 
-                    className="w-8 h-8 rounded-full object-cover"
+                    className="w-9 h-9 rounded-full object-cover ring-2 ring-primary/20"
                   />
                 ) : (
-                  <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
-                    <span className="text-slate-600 text-sm font-medium">
+                  <div className="w-9 h-9 gradient-primary rounded-full flex items-center justify-center shadow-modern">
+                    <span className="text-white text-sm font-semibold">
                       {typedUser?.firstName?.[0] || typedUser?.email?.[0] || 'U'}
                     </span>
                   </div>
                 )}
-                <span className="text-sm font-medium text-slate-700 hidden md:block">
+                <span className="text-sm font-medium text-foreground hidden md:block">
                   {typedUser?.firstName || typedUser?.email?.split('@')[0] || 'User'}
                 </span>
-                <ChevronDown className="h-4 w-4 text-slate-500" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
             
-            <DropdownMenuContent align="end" className="w-56">
-              <div className="px-2 py-1.5">
-                <p className="text-sm font-medium text-slate-900">
+            <DropdownMenuContent align="end" className="w-56 modern-card border-0 shadow-modern">
+              <div className="px-3 py-2 gradient-surface rounded-lg m-1">
+                <p className="text-sm font-semibold text-foreground">
                   {typedUser?.firstName && typedUser?.lastName 
                     ? `${typedUser.firstName} ${typedUser.lastName}`
                     : typedUser?.firstName || 'User'
                   }
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {typedUser?.email || 'No email'}
                 </p>
               </div>
               
               <DropdownMenuSeparator />
               
-              <DropdownMenuItem onClick={handleProfileClick}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
+              <DropdownMenuItem onClick={handleProfileClick} className="cursor-pointer transition-smooth hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:from-blue-950 dark:hover:to-purple-950">
+                <UserIcon className="w-4 h-4 mr-2" />
                 Profile Settings
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => window.location.href = '/broker-integration'}>
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                </svg>
+              <DropdownMenuItem onClick={() => window.location.href = '/broker-integration'} className="cursor-pointer transition-smooth hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:from-blue-950 dark:hover:to-purple-950">
+                <Settings className="w-4 h-4 mr-2" />
                 Broker Setup
               </DropdownMenuItem>
               
               <DropdownMenuSeparator />
               
-              <DropdownMenuItem onClick={handleLogout} className="text-red-600">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
+              <DropdownMenuItem onClick={handleLogout} className="text-red-600 cursor-pointer transition-smooth hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 dark:hover:from-red-950 dark:hover:to-pink-950">
+                <LogOut className="w-4 h-4 mr-2" />
                 Sign Out
               </DropdownMenuItem>
             </DropdownMenuContent>
