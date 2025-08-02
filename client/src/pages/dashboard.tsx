@@ -67,12 +67,12 @@ export default function Dashboard() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center">
+            <a href="/" className="flex items-center cursor-pointer hover:opacity-80 transition-opacity">
               <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
                 <TrendingUp className="h-4 w-4 text-white" />
               </div>
               <h1 className="ml-2 text-xl font-bold text-slate-900">Trade2Options</h1>
-            </div>
+            </a>
             <div className="hidden md:flex items-center space-x-6">
               <nav className="flex space-x-6">
                 <a href="/" className="text-slate-900 font-medium border-b-2 border-green-500 pb-2">Dashboard</a>

@@ -194,12 +194,12 @@ export default function Strategies() {
       <header className="bg-white border-b border-slate-200 px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <div className="flex items-center">
+            <a href="/" className="flex items-center cursor-pointer hover:opacity-80 transition-opacity">
               <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
                 <Code className="h-4 w-4 text-white" />
               </div>
-              <h1 className="ml-2 text-xl font-bold text-slate-900">Strategy Lab</h1>
-            </div>
+              <h1 className="ml-2 text-xl font-bold text-slate-900">Trade2Options</h1>
+            </a>
           </div>
           <Button 
             variant="outline" 
