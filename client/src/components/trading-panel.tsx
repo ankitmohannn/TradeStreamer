@@ -26,9 +26,11 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
     queryKey: ["/api/positions"],
   });
   
-  const { data: trades = [] } = useQuery<Trade[]>({
+  const { data: tradesResponse = { trades: [], totalCount: 0 } } = useQuery<{ trades: Trade[], totalCount: number }>({
     queryKey: ["/api/trades"],
   });
+  
+  const trades = tradesResponse.trades;
 
 
   // Create trade mutation

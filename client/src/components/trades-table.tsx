@@ -6,9 +6,11 @@ import { format } from "date-fns";
 import type { Trade } from "@shared/schema";
 
 export default function TradesTable() {
-  const { data: trades = [], isLoading } = useQuery<Trade[]>({
+  const { data: tradesResponse = { trades: [], totalCount: 0 }, isLoading } = useQuery<{ trades: Trade[], totalCount: number }>({
     queryKey: ["/api/trades"],
   });
+  
+  const trades = tradesResponse.trades;
 
   const getSideBadgeVariant = (side: string) => {
     return side === "BUY" ? "default" : "destructive";

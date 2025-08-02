@@ -22,9 +22,11 @@ export default function TradeHistory() {
   const [sortOrder, setSortOrder] = useState("desc");
 
   // Fetch all trades
-  const { data: allTrades = [], isLoading: tradesLoading } = useQuery<Trade[]>({
+  const { data: tradesResponse = { trades: [], totalCount: 0 }, isLoading: tradesLoading } = useQuery<{ trades: Trade[], totalCount: number }>({
     queryKey: ["/api/trades"],
   });
+
+  const allTrades = tradesResponse.trades;
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {

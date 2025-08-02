@@ -28,10 +28,12 @@ export default function Analytics() {
   }, [isAuthenticated, isLoading, toast]);
 
   // Fetch user's trades for analytics
-  const { data: trades = [] } = useQuery<Trade[]>({
+  const { data: tradesResponse = { trades: [], totalCount: 0 } } = useQuery<{ trades: Trade[], totalCount: number }>({
     queryKey: ["/api/trades"],
     enabled: isAuthenticated,
   });
+
+  const trades = tradesResponse.trades;
 
   if (isLoading) {
     return (
