@@ -169,6 +169,52 @@ export default function TradingViewChart({
         originalAlert.call(window, message);
       };
       
+      // Continuously monitor and remove TradingView notifications
+      const notificationBlocker = setInterval(() => {
+        try {
+          // Remove any TradingView dialog elements
+          const dialogs = document.querySelectorAll('.tv-dialog, .tv-notification, .tv-toast, .tv-popup, [data-qa*="dialog"], [data-qa*="notification"]');
+          dialogs.forEach(dialog => {
+            if (dialog && dialog.parentNode) {
+              const htmlDialog = dialog as HTMLElement;
+              htmlDialog.style.display = 'none';
+              htmlDialog.style.visibility = 'hidden';
+              htmlDialog.style.opacity = '0';
+              dialog.remove();
+            }
+          });
+          
+          // Remove overlay backgrounds
+          const overlays = document.querySelectorAll('.tv-dialog__overlay, .tv-overlay, .tv-dialog__modal-wrap');
+          overlays.forEach(overlay => {
+            if (overlay && overlay.parentNode) {
+              const htmlOverlay = overlay as HTMLElement;
+              htmlOverlay.style.display = 'none';
+              overlay.remove();
+            }
+          });
+          
+          // Check for notification text and hide parent containers
+          const allElements = document.querySelectorAll('*');
+          allElements.forEach(element => {
+            if (element.textContent && 
+                (element.textContent.includes('symbol is only available') ||
+                 element.textContent.includes('This symbol is only available on TradingView'))) {
+              let parent = element as HTMLElement;
+              while (parent && parent !== document.body) {
+                parent.style.display = 'none';
+                parent = parent.parentElement as HTMLElement;
+              }
+            }
+          });
+        } catch (error) {
+          // Silently handle errors in notification blocking
+        }
+      }, 100); // Check every 100ms
+      
+      // Store interval for cleanup
+      (widgetContainer as any)._notificationBlocker = notificationBlocker;
+      
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
         console.error('Error appending TradingView script:', error);
@@ -180,6 +226,11 @@ export default function TradingViewChart({
       // Restore original console methods
       console.warn = originalConsoleWarn;
       console.error = originalConsoleError;
+      
+      // Clear notification blocker interval
+      if ((widgetContainer as any)?._notificationBlocker) {
+        clearInterval((widgetContainer as any)._notificationBlocker);
+      }
       
       try {
         if (containerRef.current) {
@@ -194,24 +245,38 @@ export default function TradingViewChart({
   return (
     <div className="tradingview-widget-container" style={{ height: `${height}px`, width: '100%' }}>
       <style>{`
-        /* Hide TradingView error messages and notifications */
-        .tv-dialog__title:has-text("symbol is only available"),
-        .tv-dialog:has(.tv-dialog__title:contains("symbol is only available")),
+        /* Hide all TradingView notification dialogs and popups */
+        .tv-dialog,
+        .tv-dialog__wrapper,
+        .tv-dialog-manager,
+        .tv-notification,
+        .tv-toast,
         .tv-toast--error,
-        .tv-toast:has-text("symbol is only available"),
-        .tv-notification--error,
+        .tv-banner,
+        .tv-popup,
         .tv-widget-error,
-        [data-qa="symbol-not-found"],
-        [class*="symbol-not-found"],
-        [class*="error-message"]:has-text("TradingView") {
+        [data-qa*="dialog"],
+        [data-qa*="notification"],
+        [data-qa*="toast"],
+        [class*="dialog"],
+        [class*="notification"],
+        [class*="toast"],
+        [class*="popup"],
+        [class*="banner"],
+        [class*="error"],
+        .tv-screener-popup,
+        .tv-symbol-not-found {
           display: none !important;
           visibility: hidden !important;
           opacity: 0 !important;
+          pointer-events: none !important;
+          z-index: -9999 !important;
         }
         
-        /* Hide any TradingView popup messages */
-        .tv-popup:has-text("symbol is only available"),
-        .tv-banner:has-text("symbol is only available") {
+        /* Hide overlay backgrounds */
+        .tv-dialog__modal-wrap,
+        .tv-dialog__overlay,
+        .tv-overlay {
           display: none !important;
         }
       `}</style>
