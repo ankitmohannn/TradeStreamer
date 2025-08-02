@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User, PineScript } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { useToast } from "@/hooks/use-toast";
-import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus } from "lucide-react";
+import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus, Terminal } from "lucide-react";
 import Header from "@/components/header";
 
 export default function Home() {
@@ -16,6 +17,9 @@ export default function Home() {
   const typedUser = user as User | undefined;
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Terminal authorization state
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   // Fetch saved strategies
   const { data: strategies = [] } = useQuery<PineScript[]>({
@@ -107,6 +111,22 @@ export default function Home() {
                 </Button>
                 <Button asChild variant="outline" className="border-2 border-white bg-white/10 text-white hover:bg-white hover:text-green-600 font-medium">
                   <a href="/strategies">View Strategies</a>
+                </Button>
+                <Button 
+                  onClick={() => setIsAuthorized(!isAuthorized)}
+                  className={`flex flex-col items-center px-4 py-2 border-2 border-white font-medium transition-all duration-200 ${
+                    isAuthorized 
+                      ? 'bg-green-600 hover:bg-green-700 text-white' 
+                      : 'bg-red-600 hover:bg-red-700 text-white'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <Terminal className="h-4 w-4" />
+                    <span className="text-sm font-medium">Terminal</span>
+                  </div>
+                  <span className="text-xs opacity-90 mt-1">
+                    {isAuthorized ? 'authorized to trade' : 'unauthorised to trade'}
+                  </span>
                 </Button>
               </div>
             </div>
