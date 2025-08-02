@@ -706,11 +706,11 @@ export default function Strategies() {
                         <TabsContent value="performance" className="space-y-4">
                           <div className="bg-slate-50 p-6 rounded-lg">
                             <div className="flex items-center justify-between mb-4">
-                              <h4 className="font-semibold text-slate-900">Equity Curve</h4>
+                              <h4 className="font-semibold text-slate-900">Strategy Performance</h4>
                               <div className="flex items-center space-x-4 text-sm">
                                 <div className="flex items-center space-x-2">
                                   <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                                  <span className="text-slate-600">Portfolio Value</span>
+                                  <span className="text-slate-600">Equity Curve</span>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <div className="w-3 h-3 bg-red-500 rounded"></div>
@@ -718,52 +718,120 @@ export default function Strategies() {
                                 </div>
                               </div>
                             </div>
-                            <div className="bg-white rounded border p-4">
-                              <ResponsiveContainer width="100%" height={300}>
-                                <RechartsLineChart data={backtestResults.performanceData}>
-                                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                  <XAxis 
-                                    dataKey="date" 
-                                    tick={{ fontSize: 12 }}
-                                    tickFormatter={(value) => {
-                                      const date = new Date(value);
-                                      return `${date.getMonth() + 1}/${date.getDate().toString().slice(-2)}`;
-                                    }}
-                                  />
-                                  <YAxis 
-                                    tick={{ fontSize: 12 }}
-                                    tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}K`}
-                                  />
-                                  <Tooltip 
-                                    formatter={(value, name) => {
-                                      const numValue = typeof value === 'number' ? value : parseFloat(value.toString());
-                                      return [
-                                        name === 'equity' ? `₹${numValue.toLocaleString()}` : `${numValue.toFixed(2)}%`,
-                                        name === 'equity' ? 'Portfolio Value' : 'Drawdown'
-                                      ];
-                                    }}
-                                    labelFormatter={(label) => {
-                                      const date = new Date(label.toString());
-                                      return date.toLocaleDateString();
-                                    }}
-                                  />
-                                  <Line 
-                                    type="monotone" 
-                                    dataKey="equity" 
-                                    stroke="#3b82f6" 
-                                    strokeWidth={3}
-                                    dot={false}
-                                  />
-                                  <Line 
-                                    type="monotone" 
-                                    dataKey="drawdown" 
-                                    stroke="#ef4444" 
-                                    strokeWidth={2}
-                                    strokeDasharray="5 5"
-                                    dot={false}
-                                  />
-                                </RechartsLineChart>
-                              </ResponsiveContainer>
+                            
+                            {/* Equity Curve Chart */}
+                            <div className="bg-white rounded border mb-4">
+                              <div className="p-3 border-b bg-gray-50">
+                                <h5 className="text-sm font-medium text-slate-700">Portfolio Equity Curve</h5>
+                              </div>
+                              <div className="p-4">
+                                <ResponsiveContainer width="100%" height={200}>
+                                  <AreaChart data={backtestResults.performanceData}>
+                                    <defs>
+                                      <linearGradient id="equityGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.1}/>
+                                      </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="1 1" stroke="#e2e8f0" />
+                                    <XAxis 
+                                      dataKey="date" 
+                                      tick={{ fontSize: 11, fill: '#64748b' }}
+                                      axisLine={{ stroke: '#cbd5e1' }}
+                                      tickLine={{ stroke: '#cbd5e1' }}
+                                      tickFormatter={(value) => {
+                                        const date = new Date(value);
+                                        return `${date.getMonth() + 1}/${date.getFullYear().toString().slice(-2)}`;
+                                      }}
+                                    />
+                                    <YAxis 
+                                      tick={{ fontSize: 11, fill: '#64748b' }}
+                                      axisLine={{ stroke: '#cbd5e1' }}
+                                      tickLine={{ stroke: '#cbd5e1' }}
+                                      tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}K`}
+                                    />
+                                    <Tooltip 
+                                      formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Portfolio Value']}
+                                      labelFormatter={(label) => {
+                                        const date = new Date(label.toString());
+                                        return date.toLocaleDateString('en-IN');
+                                      }}
+                                      contentStyle={{
+                                        backgroundColor: 'white',
+                                        border: '1px solid #e2e8f0',
+                                        borderRadius: '6px',
+                                        fontSize: '12px'
+                                      }}
+                                    />
+                                    <Area 
+                                      type="monotone" 
+                                      dataKey="equity" 
+                                      stroke="#3b82f6" 
+                                      strokeWidth={2}
+                                      fill="url(#equityGradient)"
+                                      dot={false}
+                                    />
+                                  </AreaChart>
+                                </ResponsiveContainer>
+                              </div>
+                            </div>
+
+                            {/* Drawdown Chart */}
+                            <div className="bg-white rounded border">
+                              <div className="p-3 border-b bg-gray-50">
+                                <h5 className="text-sm font-medium text-slate-700">Drawdown Analysis</h5>
+                              </div>
+                              <div className="p-4">
+                                <ResponsiveContainer width="100%" height={150}>
+                                  <AreaChart data={backtestResults.performanceData}>
+                                    <defs>
+                                      <linearGradient id="drawdownGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.4}/>
+                                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0.1}/>
+                                      </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="1 1" stroke="#e2e8f0" />
+                                    <XAxis 
+                                      dataKey="date" 
+                                      tick={{ fontSize: 11, fill: '#64748b' }}
+                                      axisLine={{ stroke: '#cbd5e1' }}
+                                      tickLine={{ stroke: '#cbd5e1' }}
+                                      tickFormatter={(value) => {
+                                        const date = new Date(value);
+                                        return `${date.getMonth() + 1}/${date.getFullYear().toString().slice(-2)}`;
+                                      }}
+                                    />
+                                    <YAxis 
+                                      tick={{ fontSize: 11, fill: '#64748b' }}
+                                      axisLine={{ stroke: '#cbd5e1' }}
+                                      tickLine={{ stroke: '#cbd5e1' }}
+                                      tickFormatter={(value) => `${value.toFixed(1)}%`}
+                                      domain={['dataMin', 0]}
+                                    />
+                                    <Tooltip 
+                                      formatter={(value) => [`${Number(value).toFixed(2)}%`, 'Drawdown']}
+                                      labelFormatter={(label) => {
+                                        const date = new Date(label.toString());
+                                        return date.toLocaleDateString('en-IN');
+                                      }}
+                                      contentStyle={{
+                                        backgroundColor: 'white',
+                                        border: '1px solid #e2e8f0',
+                                        borderRadius: '6px',
+                                        fontSize: '12px'
+                                      }}
+                                    />
+                                    <Area 
+                                      type="monotone" 
+                                      dataKey="drawdown" 
+                                      stroke="#ef4444" 
+                                      strokeWidth={2}
+                                      fill="url(#drawdownGradient)"
+                                      dot={false}
+                                    />
+                                  </AreaChart>
+                                </ResponsiveContainer>
+                              </div>
                             </div>
                             <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
                               <div className="text-center p-3 bg-white rounded border">
