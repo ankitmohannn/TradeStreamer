@@ -20,6 +20,7 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
   const [activeIndicators, setActiveIndicators] = useState<string[]>([]);
   const [useSignalChart, setUseSignalChart] = useState(false);
   const [signals, setSignals] = useState<TradingSignal[]>([]);
+  const [activeStrategies, setActiveStrategies] = useState<string[]>([]);
 
   // Fetch strategies for current index (for active indicator)
   const { data: indexStrategies = [] } = useQuery<PineScript[]>({
@@ -52,6 +53,22 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
       title: "Signal Added",
       description: `${signal.type} signal added at ₹${signal.price.toFixed(2)}`,
     });
+  };
+  
+  const handleStrategyToggle = (strategyId: string, isActive: boolean) => {
+    if (isActive) {
+      setActiveStrategies(prev => [...prev.filter(id => id !== strategyId), strategyId]);
+      toast({
+        title: "Strategy Applied",
+        description: "Pine Script strategy is now active on this chart",
+      });
+    } else {
+      setActiveStrategies(prev => prev.filter(id => id !== strategyId));
+      toast({
+        title: "Strategy Removed",
+        description: "Pine Script strategy removed from chart",
+      });
+    }
   };
 
   const indicators = [
@@ -139,6 +156,15 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
                 height={384}
                 theme="light"
               />
+              
+              {/* Active Strategies Overlay */}
+              {activeStrategies.length > 0 && (
+                <div className="absolute top-4 right-4 z-20">
+                  <div className="bg-green-500 text-white px-3 py-1 rounded-lg text-sm font-medium shadow-lg">
+                    {activeStrategies.length} Active Strategy{activeStrategies.length > 1 ? 'ies' : ''}
+                  </div>
+                </div>
+              )}
               
               {/* Chart Overlay Controls */}
               <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">

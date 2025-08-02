@@ -128,7 +128,7 @@ export default function Dashboard() {
         {/* Main Content */}
         <main className={`flex-1 p-6 transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <Card className="border-slate-200 shadow-sm">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
@@ -143,19 +143,6 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-200 shadow-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">Active Strategies</p>
-                    <p className="text-2xl font-bold text-slate-900">8</p>
-                  </div>
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                    <Settings className="h-6 w-6 text-blue-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
 
             <Card className="border-slate-200 shadow-sm">
               <CardContent className="p-6">
@@ -289,7 +276,7 @@ export default function Dashboard() {
                                     </div>
                                   </div>
                                   
-                                  <div className="ml-3">
+                                  <div className="ml-3 flex flex-col space-y-1">
                                     <Button
                                       size="sm"
                                       variant={strategy.isActive ? "destructive" : "default"}
@@ -314,6 +301,11 @@ export default function Dashboard() {
                                         </>
                                       )}
                                     </Button>
+                                    {strategy.isActive && (
+                                      <div className="text-xs text-green-700 bg-green-100 px-2 py-1 rounded text-center">
+                                        LIVE
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>

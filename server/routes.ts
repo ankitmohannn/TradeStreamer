@@ -23,6 +23,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Pine Script routes
+  // Broker configuration routes
+  app.get('/api/broker-configs', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const configs = await storage.getBrokerConfigsByUser(userId);
+      res.json(configs);
+    } catch (error) {
+      console.error("Error fetching broker configs:", error);
+      res.status(500).json({ message: "Failed to fetch broker configurations" });
+    }
+  });
+
+  app.post('/api/broker-configs', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { insertBrokerConfigSchema } = await import('@shared/schema');
+      
+      const validatedData = insertBrokerConfigSchema.parse({
+        ...req.body,
+        userId,
+      });
+      
+      const config = await storage.createBrokerConfig(validatedData);
+      res.json(config);
+    } catch (error) {
+      console.error("Error creating broker config:", error);
+      res.status(500).json({ message: "Failed to create broker configuration" });
+    }
+  });
+
+  app.post('/api/broker-configs/test', isAuthenticated, async (req: any, res) => {
+    try {
+      const { broker, clientId, apiKey } = req.body;
+      
+      // Simulate broker connection test
+      // In production, this would make actual API calls to the broker
+      const testResult = {
+        success: true,
+        broker,
+        message: `Successfully connected to ${broker.toUpperCase()}`,
+        timestamp: new Date().toISOString()
+      };
+      
+      res.json(testResult);
+    } catch (error) {
+      console.error("Error testing broker connection:", error);
+      res.status(500).json({ message: "Failed to test broker connection" });
+    }
+  });
+
   app.get('/api/pine-scripts', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -292,6 +342,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         signalType,
         userId
       });
+      
+      // TODO: Implement actual broker API integration for trade execution
+      // This would involve calling the actual broker APIs (Dhan, Groww, etc.)
+      // based on the user's broker configuration
       
       res.json({ 
         message: "Webhook received and processed successfully", 

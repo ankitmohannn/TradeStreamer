@@ -3,6 +3,7 @@ import {
   pineScripts,
   trades,
   positions,
+  brokerConfigs,
   type User,
   type UpsertUser,
   type PineScript,
@@ -11,6 +12,8 @@ import {
   type InsertTrade,
   type Position,
   type InsertPosition,
+  type BrokerConfig,
+  type InsertBrokerConfig,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
@@ -52,6 +55,12 @@ export interface IStorage {
   
   // Signal deduplication
   findDuplicateSignal(userId: string, strategyId: string, symbol: string, signalType: string, timestamp: Date, windowMinutes?: number): Promise<Trade | undefined>;
+  
+  // Broker configuration operations
+  getBrokerConfigsByUser(userId: string): Promise<BrokerConfig[]>;
+  createBrokerConfig(config: InsertBrokerConfig): Promise<BrokerConfig>;
+  updateBrokerConfig(id: string, userId: string, updates: Partial<InsertBrokerConfig>): Promise<BrokerConfig | undefined>;
+  deleteBrokerConfig(id: string, userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -311,6 +320,39 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     
     return duplicate;
+  }
+  
+  // Broker configuration operations
+  async getBrokerConfigsByUser(userId: string): Promise<BrokerConfig[]> {
+    return await db
+      .select()
+      .from(brokerConfigs)
+      .where(eq(brokerConfigs.userId, userId))
+      .orderBy(desc(brokerConfigs.createdAt));
+  }
+
+  async createBrokerConfig(config: InsertBrokerConfig): Promise<BrokerConfig> {
+    const [created] = await db
+      .insert(brokerConfigs)
+      .values(config)
+      .returning();
+    return created;
+  }
+
+  async updateBrokerConfig(id: string, userId: string, updates: Partial<InsertBrokerConfig>): Promise<BrokerConfig | undefined> {
+    const [updated] = await db
+      .update(brokerConfigs)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(brokerConfigs.id, id), eq(brokerConfigs.userId, userId)))
+      .returning();
+    return updated;
+  }
+
+  async deleteBrokerConfig(id: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(brokerConfigs)
+      .where(and(eq(brokerConfigs.id, id), eq(brokerConfigs.userId, userId)));
+    return result.rowCount > 0;
   }
 }
 

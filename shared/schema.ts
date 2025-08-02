@@ -43,8 +43,11 @@ export const pineScripts = pgTable("pine_scripts", {
   code: text("code").notNull(),
   description: text("description"),
   category: varchar("category").default("custom"), // custom, momentum, mean_reversion, etc.
+  assignedIndex: varchar("assigned_index"), // NIFTY50, BANKNIFTY, etc.
+  isActive: boolean("is_active").default(false),
   timeframe: varchar("timeframe").default("15m"),
   broker: varchar("broker").default("dhan"),
+  autoExecute: boolean("auto_execute").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -112,6 +115,28 @@ export const insertPositionSchema = createInsertSchema(positions).omit({
   updatedAt: true,
 });
 
+// Broker configurations table
+export const brokerConfigs = pgTable("broker_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  broker: varchar("broker").notNull(), // dhan, groww, zerodha
+  clientId: varchar("client_id").notNull(),
+  apiKey: varchar("api_key").notNull(),
+  apiSecret: varchar("api_secret"),
+  accessToken: varchar("access_token"),
+  isActive: boolean("is_active").default(true),
+  status: varchar("status").default("connected"), // connected, disconnected, testing
+  lastConnected: timestamp("last_connected"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertBrokerConfigSchema = createInsertSchema(brokerConfigs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -121,3 +146,5 @@ export type InsertTrade = z.infer<typeof insertTradeSchema>;
 export type Trade = typeof trades.$inferSelect;
 export type InsertPosition = z.infer<typeof insertPositionSchema>;
 export type Position = typeof positions.$inferSelect;
+export type InsertBrokerConfig = z.infer<typeof insertBrokerConfigSchema>;
+export type BrokerConfig = typeof brokerConfigs.$inferSelect;
