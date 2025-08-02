@@ -15,7 +15,7 @@ export default function TradingViewChart({
 }: TradingViewChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Map our symbols to TradingView symbols
+  // Map our symbols to TradingView symbols with proper exchange prefixes
   const getSymbolMapping = (symbol: string) => {
     const mapping: Record<string, string> = {
       'NIFTY50': 'NSE:NIFTY',
@@ -25,16 +25,37 @@ export default function TradingViewChart({
       'BITCOIN': 'COINBASE:BTCUSD',
       'CRUDEOIL': 'NYMEX:CL1!'
     };
-    return mapping[symbol] || 'NSE:NIFTY';
+    
+    const mappedSymbol = mapping[symbol.toUpperCase()];
+    console.log(`TradingView Symbol Mapping: ${symbol} -> ${mappedSymbol}`);
+    return mappedSymbol || 'NSE:NIFTY';
   };
 
   const tradingViewSymbol = getSymbolMapping(symbol);
+  const widgetId = `tradingview-widget-${symbol}-${Date.now()}`;
 
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Clear any existing content
+    console.log(`Loading TradingView chart for symbol: ${symbol} -> ${tradingViewSymbol}`);
+
+    // Clear any existing content and TradingView widgets
     containerRef.current.innerHTML = '';
+    
+    // Remove any existing TradingView scripts
+    const existingScripts = document.querySelectorAll('script[src*="tradingview"]');
+    existingScripts.forEach(script => {
+      if (script.innerHTML.includes(tradingViewSymbol)) {
+        script.remove();
+      }
+    });
+
+    // Create unique container for this widget instance
+    const widgetContainer = document.createElement('div');
+    widgetContainer.id = widgetId;
+    widgetContainer.style.height = '100%';
+    widgetContainer.style.width = '100%';
+    containerRef.current.appendChild(widgetContainer);
 
     // Create the script element with the widget configuration
     const script = document.createElement('script');
@@ -42,8 +63,8 @@ export default function TradingViewChart({
     script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
     script.async = true;
     
-    // Widget configuration as JSON
-    script.innerHTML = JSON.stringify({
+    // Enhanced widget configuration with proper symbol
+    const widgetConfig = {
       autosize: true,
       symbol: tradingViewSymbol,
       interval: interval,
@@ -59,13 +80,17 @@ export default function TradingViewChart({
       details: true,
       hotlist: true,
       calendar: true,
+      container_id: widgetId,
       studies: [
         "Volume@tv-basicstudies"
       ]
-    });
+    };
+    
+    console.log('TradingView Widget Config:', widgetConfig);
+    script.innerHTML = JSON.stringify(widgetConfig);
 
-    // Append script to container
-    containerRef.current.appendChild(script);
+    // Append script to the specific widget container
+    widgetContainer.appendChild(script);
 
     // Cleanup function
     return () => {
@@ -73,7 +98,7 @@ export default function TradingViewChart({
         containerRef.current.innerHTML = '';
       }
     };
-  }, [symbol, interval, theme, tradingViewSymbol]);
+  }, [symbol, interval, theme, tradingViewSymbol, widgetId]);
 
   return (
     <div className="tradingview-widget-container" style={{ height: `${height}px`, width: '100%' }}>
