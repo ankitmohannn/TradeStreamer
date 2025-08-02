@@ -165,10 +165,9 @@ export default function WebhookDemo() {
               <Label htmlFor="symbol">Symbol</Label>
               <Select value={symbol} onValueChange={setSymbol}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Select a symbol" />
                 </SelectTrigger>
                 <SelectContent className="max-h-60">
-                  <SelectItem value="" disabled>Select a symbol</SelectItem>
                   {SUPPORTED_SYMBOLS.map((sym) => (
                     <SelectItem key={sym} value={sym}>
                       {sym}
