@@ -433,10 +433,10 @@ export default function Strategies() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading strategies...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading strategies...</p>
         </div>
       </div>
     );
@@ -447,13 +447,13 @@ export default function Strategies() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <Header currentPage="/strategies" />
 
       <div className="w-full px-4 py-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900">Strategy Management</h1>
-          <p className="text-slate-600 mt-2">Create, backtest, and manage your Pine Script trading strategies</p>
+          <h1 className="text-3xl font-bold text-foreground">Strategy Management</h1>
+          <p className="text-muted-foreground mt-2">Create, backtest, and manage your Pine Script trading strategies</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -477,7 +477,7 @@ export default function Strategies() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Strategy List */}
               <div className="lg:col-span-2">
-                <Card>
+                <Card className="modern-card">
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="flex items-center space-x-2">
@@ -509,17 +509,17 @@ export default function Strategies() {
                         {strategies.map((strategy) => (
                           <div
                             key={strategy.id}
-                            className={`p-4 rounded-lg border cursor-pointer transition-all hover:shadow-md ${
+                            className={`p-4 rounded-lg border cursor-pointer transition-smooth hover-lift ${
                               selectedStrategy === strategy.id
-                                ? 'bg-blue-50 border-blue-200 ring-2 ring-blue-100'
-                                : 'bg-white border-slate-200 hover:bg-slate-50'
+                                ? 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800 ring-2 ring-blue-100 dark:ring-blue-800'
+                                : 'bg-card border-border hover:bg-accent'
                             }`}
                             onClick={() => handleLoadStrategy(strategy.id)}
                           >
                             <div className="flex items-start justify-between mb-3">
                               <div className="flex-1">
-                                <h4 className="font-semibold text-slate-900">{strategy.name}</h4>
-                                <p className="text-sm text-slate-600 mt-1 line-clamp-2">
+                                <h4 className="font-semibold text-foreground">{strategy.name}</h4>
+                                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
                                   {strategy.description || "No description provided"}
                                 </p>
                               </div>
@@ -576,7 +576,7 @@ export default function Strategies() {
                       </div>
                     ) : (
                       <div className="text-center py-12">
-                        <FileCode className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                        <FileCode className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
                         <h3 className="text-lg font-medium text-slate-900 mb-2">No strategies yet</h3>
                         <p className="text-slate-600 mb-4">Create your first Pine Script strategy to get started</p>
                         <Button onClick={() => setActiveTab("editor")} className="flex items-center space-x-2">

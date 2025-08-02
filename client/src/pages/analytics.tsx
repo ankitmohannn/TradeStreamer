@@ -37,10 +37,10 @@ export default function Analytics() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading analytics...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading analytics...</p>
         </div>
       </div>
     );
@@ -97,72 +97,72 @@ export default function Analytics() {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <Header currentPage="/analytics" />
 
       <div className="container mx-auto px-6 py-6">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-slate-900">Trading Analytics</h2>
-          <p className="text-slate-600">Comprehensive analysis of your trading performance</p>
+          <h2 className="text-2xl font-bold text-foreground">Trading Analytics</h2>
+          <p className="text-muted-foreground">Comprehensive analysis of your trading performance</p>
         </div>
 
         {/* Overview Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total Trades</p>
-                  <p className="text-2xl font-bold text-slate-900">{totalTrades}</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total Trades</p>
+                  <p className="text-2xl font-bold text-foreground">{totalTrades}</p>
                 </div>
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Activity className="h-6 w-6 text-blue-600" />
+                <div className="w-12 h-12 gradient-info rounded-full flex items-center justify-center shadow-modern">
+                  <Activity className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Win Rate</p>
-                  <p className="text-2xl font-bold text-slate-900">{winRate}%</p>
+                  <p className="text-sm font-medium text-muted-foreground">Win Rate</p>
+                  <p className="text-2xl font-bold text-foreground">{winRate}%</p>
                 </div>
-                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                  <Target className="h-6 w-6 text-green-600" />
+                <div className="w-12 h-12 gradient-success rounded-full flex items-center justify-center shadow-modern">
+                  <Target className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total P&L</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total P&L</p>
                   <p className={`text-2xl font-bold ${totalPnL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     ₹{totalPnL.toFixed(2)}
                   </p>
                 </div>
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${totalPnL >= 0 ? 'bg-green-100' : 'bg-red-100'}`}>
-                  <DollarSign className={`h-6 w-6 ${totalPnL >= 0 ? 'text-green-600' : 'text-red-600'}`} />
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center shadow-modern ${totalPnL >= 0 ? 'gradient-success' : 'gradient-danger'}`}>
+                  <DollarSign className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Avg P&L per Trade</p>
+                  <p className="text-sm font-medium text-muted-foreground">Avg P&L per Trade</p>
                   <p className={`text-2xl font-bold ${parseFloat(avgPnL) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     ₹{avgPnL}
                   </p>
                 </div>
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${parseFloat(avgPnL) >= 0 ? 'bg-green-100' : 'bg-red-100'}`}>
-                  <BarChart3 className={`h-6 w-6 ${parseFloat(avgPnL) >= 0 ? 'text-green-600' : 'text-red-600'}`} />
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center shadow-modern ${parseFloat(avgPnL) >= 0 ? 'gradient-success' : 'gradient-danger'}`}>
+                  <BarChart3 className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
@@ -171,7 +171,7 @@ export default function Analytics() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* Trade Source Breakdown */}
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Activity className="h-5 w-5" />
@@ -180,24 +180,24 @@ export default function Analytics() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                   <span className="font-medium">Manual Trades</span>
-                  <span className="text-slate-600">{manualTrades}</span>
+                  <span className="text-muted-foreground">{manualTrades}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                   <span className="font-medium">Webhook Trades</span>
-                  <span className="text-slate-600">{webhookTrades}</span>
+                  <span className="text-muted-foreground">{webhookTrades}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                   <span className="font-medium">Strategy Trades</span>
-                  <span className="text-slate-600">{strategyTrades}</span>
+                  <span className="text-muted-foreground">{strategyTrades}</span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Win/Loss Breakdown */}
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Target className="h-5 w-5" />
@@ -206,23 +206,23 @@ export default function Analytics() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
                   <div className="flex items-center space-x-2">
                     <ArrowUp className="h-4 w-4 text-green-600" />
-                    <span className="font-medium text-green-900">Winning Trades</span>
+                    <span className="font-medium text-green-900 dark:text-green-100">Winning Trades</span>
                   </div>
                   <span className="text-green-600 font-bold">{winningTrades}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
                   <div className="flex items-center space-x-2">
                     <ArrowDown className="h-4 w-4 text-red-600" />
-                    <span className="font-medium text-red-900">Losing Trades</span>
+                    <span className="font-medium text-red-900 dark:text-red-100">Losing Trades</span>
                   </div>
                   <span className="text-red-600 font-bold">{losingTrades}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                   <span className="font-medium">Break-even Trades</span>
-                  <span className="text-slate-600">{totalTrades - winningTrades - losingTrades}</span>
+                  <span className="text-muted-foreground">{totalTrades - winningTrades - losingTrades}</span>
                 </div>
               </div>
             </CardContent>
@@ -232,7 +232,7 @@ export default function Analytics() {
         {/* Daily P&L and Top Symbols */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Recent Daily P&L */}
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Calendar className="h-5 w-5" />
@@ -263,7 +263,7 @@ export default function Analytics() {
           </Card>
 
           {/* Top Performing Symbols */}
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <TrendingUp className="h-5 w-5" />

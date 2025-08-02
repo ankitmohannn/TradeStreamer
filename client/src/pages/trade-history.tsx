@@ -51,10 +51,10 @@ export default function TradeHistory() {
 
   if (isLoading || tradesLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading trade history...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading trade history...</p>
         </div>
       </div>
     );
@@ -106,15 +106,15 @@ export default function TradeHistory() {
   const winRate = totalClosedTrades > 0 ? (winningTrades / totalClosedTrades) * 100 : 0;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <Header currentPage="/trade-history" />
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-6">
         {/* Page Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Trade History</h1>
-          <p className="text-slate-600">Complete record of all your executed trades</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Trade History</h1>
+          <p className="text-muted-foreground">Complete record of all your executed trades</p>
         </div>
 
         {/* Wallet Balance */}
@@ -127,22 +127,22 @@ export default function TradeHistory() {
 
         {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total Trades</p>
-                  <p className="text-2xl font-bold text-slate-900">{filteredTrades.length}</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total Trades</p>
+                  <p className="text-2xl font-bold text-foreground">{filteredTrades.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total P&L</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total P&L</p>
                   <p className={`text-2xl font-bold ${totalPnL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {totalPnL >= 0 ? '+' : ''}₹{totalPnL.toFixed(2)}
                   </p>
@@ -151,22 +151,22 @@ export default function TradeHistory() {
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Win Rate</p>
-                  <p className="text-2xl font-bold text-slate-900">{winRate.toFixed(1)}%</p>
+                  <p className="text-sm font-medium text-muted-foreground">Win Rate</p>
+                  <p className="text-2xl font-bold text-foreground">{winRate.toFixed(1)}%</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="modern-card shadow-modern hover-lift transition-smooth">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Winning Trades</p>
+                  <p className="text-sm font-medium text-muted-foreground">Winning Trades</p>
                   <p className="text-2xl font-bold text-green-600">{winningTrades}</p>
                 </div>
               </div>
@@ -175,12 +175,12 @@ export default function TradeHistory() {
         </div>
 
         {/* Filters and Search */}
-        <Card className="border-slate-200 shadow-sm mb-6">
+        <Card className="modern-card shadow-modern hover-lift transition-smooth mb-6">
           <CardContent className="p-6">
             <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
               <div className="flex flex-col sm:flex-row gap-4 flex-1">
                 <div className="relative flex-1 max-w-md">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
                     placeholder="Search by symbol..."
                     value={searchTerm}
@@ -233,21 +233,21 @@ export default function TradeHistory() {
         </Card>
 
         {/* Trades Table */}
-        <Card className="border-slate-200 shadow-sm">
+        <Card className="modern-card shadow-modern hover-lift transition-smooth">
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-slate-50">
+                <thead className="bg-muted/50">
                   <tr>
-                    <th className="text-left p-4 font-medium text-slate-600">Date & Time</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Symbol</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Side</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Quantity</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Entry Price</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Exit Price</th>
-                    <th className="text-left p-4 font-medium text-slate-600">P&L</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Status</th>
-                    <th className="text-left p-4 font-medium text-slate-600">Source</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Date & Time</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Symbol</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Side</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Quantity</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Entry Price</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Exit Price</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">P&L</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Status</th>
+                    <th className="text-left p-4 font-medium text-muted-foreground">Source</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -255,7 +255,7 @@ export default function TradeHistory() {
                     filteredTrades.map((trade) => {
                       const pnl = calculatePnL(trade);
                       return (
-                        <tr key={trade.id} className="border-t border-slate-100 hover:bg-slate-50">
+                        <tr key={trade.id} className="border-t border-border hover:bg-muted/30">
                           <td className="p-4 text-sm">
                             {trade.createdAt ? new Date(trade.createdAt).toLocaleString('en-IN', {
                               day: '2-digit',

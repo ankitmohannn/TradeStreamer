@@ -92,10 +92,10 @@ export default function Dashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading dashboard...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -107,7 +107,7 @@ export default function Dashboard() {
 
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <Header 
         currentPage="/dashboard" 
         sidebarOpen={sidebarOpen} 
@@ -129,44 +129,43 @@ export default function Dashboard() {
         <main className={`flex-1 p-6 transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="modern-card hover-lift transition-smooth">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Total P&L</p>
-                    <p className="text-2xl font-bold text-green-600">+₹25,480</p>
+                    <p className="text-sm font-medium text-muted-foreground">Total P&L</p>
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">+₹25,480</p>
                   </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                    <TrendingUp className="h-6 w-6 text-green-600" />
+                  <div className="w-12 h-12 gradient-success rounded-full flex items-center justify-center shadow-modern">
+                    <TrendingUp className="h-6 w-6 text-white" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="modern-card hover-lift transition-smooth">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Today's Trades</p>
-                    <p className="text-2xl font-bold text-slate-900">24</p>
+                    <p className="text-sm font-medium text-muted-foreground">Today's Trades</p>
+                    <p className="text-2xl font-bold text-foreground">24</p>
                   </div>
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                    <BarChart3 className="h-6 w-6 text-purple-600" />
+                  <div className="w-12 h-12 gradient-primary rounded-full flex items-center justify-center shadow-modern">
+                    <BarChart3 className="h-6 w-6 text-white" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="modern-card hover-lift transition-smooth">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-600">Win Rate</p>
-                    <p className="text-2xl font-bold text-slate-900">73.5%</p>
+                    <p className="text-sm font-medium text-muted-foreground">Win Rate</p>
+                    <p className="text-2xl font-bold text-foreground">73.5%</p>
                   </div>
-                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
-                    <Percent className="h-6 w-6 text-amber-600" />
+                  <div className="w-12 h-12 gradient-warning rounded-full flex items-center justify-center shadow-modern">
+                    <Percent className="h-6 w-6 text-white" />
                   </div>
                 </div>
               </CardContent>
@@ -180,25 +179,25 @@ export default function Dashboard() {
             </div>
             <div className="h-full">
               {/* Chart Strategies Dropdown */}
-              <Card className="border-slate-200 shadow-sm">
+              <Card className="modern-card hover-lift transition-smooth">
                 <Collapsible open={strategyDropdownOpen} onOpenChange={setStrategyDropdownOpen}>
                   <CollapsibleTrigger asChild>
-                    <CardContent className="p-4 cursor-pointer hover:bg-slate-50 transition-colors">
+                    <CardContent className="p-4 cursor-pointer hover:bg-accent transition-smooth">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
-                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                            <Target className="h-5 w-5 text-blue-600" />
+                          <div className="w-10 h-10 gradient-info rounded-full flex items-center justify-center shadow-modern">
+                            <Target className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <h3 className="text-lg font-semibold text-slate-900">Chart Strategies</h3>
-                            <p className="text-sm text-slate-600">{selectedIndex} • {indexStrategies.filter(s => s.isActive).length} active</p>
+                            <h3 className="text-lg font-semibold text-foreground">Chart Strategies</h3>
+                            <p className="text-sm text-muted-foreground">{selectedIndex} • {indexStrategies.filter(s => s.isActive).length} active</p>
                           </div>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Badge variant="secondary" className="text-xs">
                             {indexStrategies.length} total
                           </Badge>
-                          <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${
+                          <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${
                             strategyDropdownOpen ? 'rotate-180' : ''
                           }`} />
                         </div>
@@ -218,10 +217,10 @@ export default function Dashboard() {
                             return (
                               <div 
                                 key={strategy.id}
-                                className={`p-3 rounded-lg border transition-all ${
+                                className={`p-3 rounded-lg border transition-smooth hover-lift ${
                                   strategy.isActive
-                                    ? 'border-green-200 bg-green-50'
-                                    : 'border-slate-200 bg-white hover:border-slate-300'
+                                    ? 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/20'
+                                    : 'border-border bg-card hover:border-primary/20'
                                 }`}
                               >
                                 <div className="flex items-center justify-between">
@@ -231,7 +230,7 @@ export default function Dashboard() {
                                       {strategy.isActive && (
                                         <div className="flex items-center space-x-1">
                                           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                                          <span className="text-xs text-green-700 font-medium">LIVE</span>
+                                          <span className="text-xs text-green-700 dark:text-green-400 font-medium">LIVE</span>
                                         </div>
                                       )}
                                     </div>
@@ -240,26 +239,26 @@ export default function Dashboard() {
                                     <div className="grid grid-cols-2 gap-2 text-xs">
                                       <div className="flex items-center space-x-1">
                                         <TrendingUp className="h-3 w-3 text-green-600" />
-                                        <span className="text-slate-600">Win Rate:</span>
+                                        <span className="text-muted-foreground">Win Rate:</span>
                                         <span className={`font-medium ${
-                                          mockWinRate >= 70 ? 'text-green-600' : 
-                                          mockWinRate >= 60 ? 'text-yellow-600' : 'text-red-600'
+                                          mockWinRate >= 70 ? 'text-green-600 dark:text-green-400' : 
+                                          mockWinRate >= 60 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'
                                         }`}>{mockWinRate}%</span>
                                       </div>
                                       <div className="flex items-center space-x-1">
                                         <Activity className="h-3 w-3 text-blue-600" />
-                                        <span className="text-slate-600">Trades:</span>
-                                        <span className="font-medium text-slate-900">{mockTotalTrades}</span>
+                                        <span className="text-muted-foreground">Trades:</span>
+                                        <span className="font-medium text-foreground">{mockTotalTrades}</span>
                                       </div>
                                       <div className="flex items-center space-x-1">
                                         <Zap className="h-3 w-3 text-purple-600" />
-                                        <span className="text-slate-600">Timeframe:</span>
-                                        <span className="font-medium text-slate-900">{strategy.timeframe}</span>
+                                        <span className="text-muted-foreground">Timeframe:</span>
+                                        <span className="font-medium text-foreground">{strategy.timeframe}</span>
                                       </div>
                                       <div className="flex items-center space-x-1">
-                                        <Settings className="h-3 w-3 text-slate-600" />
-                                        <span className="text-slate-600">Broker:</span>
-                                        <span className="font-medium text-slate-900">{strategy.broker}</span>
+                                        <Settings className="h-3 w-3 text-muted-foreground" />
+                                        <span className="text-muted-foreground">Broker:</span>
+                                        <span className="font-medium text-foreground">{strategy.broker}</span>
                                       </div>
                                     </div>
                                     
@@ -267,11 +266,11 @@ export default function Dashboard() {
                                     <div className="mt-2 flex items-center space-x-3 text-xs">
                                       <div className="flex items-center space-x-1">
                                         <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                        <span className="text-green-700">{mockWinningTrades} wins</span>
+                                        <span className="text-green-700 dark:text-green-400">{mockWinningTrades} wins</span>
                                       </div>
                                       <div className="flex items-center space-x-1">
                                         <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                                        <span className="text-red-700">{mockTotalTrades - mockWinningTrades} losses</span>
+                                        <span className="text-red-700 dark:text-red-400">{mockTotalTrades - mockWinningTrades} losses</span>
                                       </div>
                                     </div>
                                   </div>
@@ -302,7 +301,7 @@ export default function Dashboard() {
                                       )}
                                     </Button>
                                     {strategy.isActive && (
-                                      <div className="text-xs text-green-700 bg-green-100 px-2 py-1 rounded text-center">
+                                      <div className="text-xs text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-950/30 px-2 py-1 rounded text-center">
                                         LIVE
                                       </div>
                                     )}
@@ -313,13 +312,13 @@ export default function Dashboard() {
                           })}
                         </div>
                       ) : (
-                        <div className="text-center py-6 text-slate-500">
+                        <div className="text-center py-6 text-muted-foreground">
                           <Target className="h-8 w-8 mx-auto mb-2 opacity-50" />
                           <div className="text-sm mb-1">No strategies for {selectedIndex}</div>
-                          <div className="text-xs text-slate-400 mb-3">Create strategies in Strategy Lab</div>
+                          <div className="text-xs text-muted-foreground/60 mb-3">Create strategies in Strategy Lab</div>
                           <a 
                             href="/strategies"
-                            className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition-colors"
+                            className="inline-flex items-center px-3 py-1.5 gradient-primary text-white text-xs rounded-lg hover-lift transition-smooth shadow-modern"
                           >
                             <Code className="mr-1 h-3 w-3" />
                             Strategy Lab

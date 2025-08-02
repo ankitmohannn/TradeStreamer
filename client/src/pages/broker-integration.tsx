@@ -117,10 +117,10 @@ export default function BrokerIntegration() {
 
   if (isLoading || configsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading broker integration...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading broker integration...</p>
         </div>
       </div>
     );
@@ -205,19 +205,19 @@ export default function BrokerIntegration() {
   const currentBrokerConfig = brokerConfigs.find(config => config.broker === selectedBroker);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <Header currentPage="/broker-integration" />
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-6">
         {/* Page Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Broker Integration</h1>
-          <p className="text-slate-600">Connect your trading accounts to enable automated trade execution</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Broker Integration</h1>
+          <p className="text-muted-foreground">Connect your trading accounts to enable automated trade execution</p>
         </div>
 
         {/* Security Notice */}
-        <Card className="border-amber-200 bg-amber-50 mb-6">
+        <Card className="border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 mb-6">
           <CardContent className="p-4">
             <div className="flex items-start space-x-3">
               <Shield className="h-5 w-5 text-amber-600 mt-0.5" />
@@ -235,7 +235,7 @@ export default function BrokerIntegration() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Broker Selection & Configuration */}
           <div className="lg:col-span-2 space-y-6">
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="modern-card shadow-modern hover-lift transition-smooth">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <Key className="h-5 w-5" />
@@ -348,7 +348,7 @@ export default function BrokerIntegration() {
             </Card>
 
             {/* API Setup Instructions */}
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="modern-card shadow-modern hover-lift transition-smooth">
               <CardHeader>
                 <CardTitle>Setup Instructions for {brokerOptions.find(b => b.id === selectedBroker)?.name}</CardTitle>
               </CardHeader>
@@ -397,7 +397,7 @@ export default function BrokerIntegration() {
 
           {/* Connected Brokers Status */}
           <div>
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="modern-card shadow-modern hover-lift transition-smooth">
               <CardHeader>
                 <CardTitle>Connected Brokers</CardTitle>
                 <p className="text-sm text-slate-600">Your active broker connections</p>
