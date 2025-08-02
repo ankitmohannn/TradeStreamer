@@ -7,6 +7,7 @@ import ChartArea from "@/components/chart-area";
 import TradingPanel from "@/components/trading-panel";
 import TradesTable from "@/components/trades-table";
 import SignalNotification from "@/components/signal-notification";
+import Header from "@/components/header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -53,72 +54,14 @@ export default function Dashboard() {
     return null;
   }
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
-  };
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-slate-100"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <a href="/" className="flex items-center cursor-pointer hover:opacity-80 transition-opacity">
-              <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
-                <TrendingUp className="h-4 w-4 text-white" />
-              </div>
-              <h1 className="ml-2 text-xl font-bold text-slate-900">Trade2Options</h1>
-            </a>
-            <div className="hidden md:flex items-center space-x-6">
-              <nav className="flex space-x-6">
-                <a href="/" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Home</a>
-                <a href="/dashboard" className="text-slate-900 font-medium border-b-2 border-green-500 pb-2">Trade Section</a>
-                <a href="/strategies" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Strategies</a>
-                <a href="/analytics" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Analytics</a>
-                <a href="/trade-history" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Trade History</a>
-              </nav>
-            </div>
-          </div>
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2 bg-slate-100 rounded-lg px-3 py-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium text-slate-700">Live</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              {typedUser?.profileImageUrl ? (
-                <img 
-                  src={typedUser.profileImageUrl} 
-                  alt="Profile" 
-                  className="w-8 h-8 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
-                  <span className="text-slate-600 text-sm font-medium">
-                    {typedUser?.firstName?.[0] || typedUser?.email?.[0] || 'U'}
-                  </span>
-                </div>
-              )}
-              <span className="text-sm font-medium text-slate-700">
-                {typedUser?.firstName || typedUser?.email?.split('@')[0] || 'User'}
-              </span>
-              <button 
-                onClick={handleLogout}
-                className="text-slate-600 hover:text-slate-900 transition duration-200 p-1"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header 
+        currentPage="/dashboard" 
+        sidebarOpen={sidebarOpen} 
+        onSidebarToggle={() => setSidebarOpen(!sidebarOpen)} 
+      />
 
       <div className="flex">
         {/* Sidebar */}
