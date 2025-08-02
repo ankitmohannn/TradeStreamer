@@ -22,6 +22,14 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
   const typedUser = user as User | undefined;
+  const queryClient = useQueryClient();
+  
+  const [selectedIndex, setSelectedIndex] = useState("NIFTY50");
+  const [selectedBroker, setSelectedBroker] = useState("dhan");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [signals, setSignals] = useState<any[]>([]);
+  const [autoTradeStates, setAutoTradeStates] = useState<Record<string, boolean>>({});
+  const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
 
   // Fetch strategies for current index
   const { data: indexStrategies = [] } = useQuery<PineScript[]>({
@@ -64,13 +72,6 @@ export default function Dashboard() {
       });
     },
   });
-  const [selectedIndex, setSelectedIndex] = useState("NIFTY50");
-  const [selectedBroker, setSelectedBroker] = useState("dhan");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [signals, setSignals] = useState<any[]>([]);
-  const [autoTradeStates, setAutoTradeStates] = useState<Record<string, boolean>>({});
-  const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
