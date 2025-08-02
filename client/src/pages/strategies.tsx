@@ -264,23 +264,92 @@ export default function Strategies() {
       const grossProfit = Math.abs(netProfit) + (Math.random() * 50000 + 10000);
       const grossLoss = grossProfit - netProfit;
       
-      // Generate performance data for the chart
+      // Generate realistic performance data for the chart (like TradingView)
       const performanceData = [];
-      let cumulativeReturn = 100000; // Starting capital
+      let portfolioValue = 100000; // Starting capital
+      let peak = 100000; // Track peak for drawdown calculation
       const startDate = new Date('2022-01-01');
       
-      for (let i = 0; i < 365; i++) {
+      // Create realistic trading periods with trends and reversals
+      const tradingPeriods = [
+        { days: 60, trend: 'up', volatility: 0.015 },     // Strong uptrend
+        { days: 45, trend: 'down', volatility: 0.02 },    // Drawdown period
+        { days: 30, trend: 'flat', volatility: 0.008 },   // Sideways
+        { days: 80, trend: 'up', volatility: 0.012 },     // Recovery
+        { days: 35, trend: 'down', volatility: 0.018 },   // Another drawdown
+        { days: 50, trend: 'up', volatility: 0.014 },     // Strong recovery
+        { days: 40, trend: 'flat', volatility: 0.01 },    // Consolidation
+        { days: 25, trend: 'down', volatility: 0.016 },   // Final drawdown
+      ];
+      
+      let dayCounter = 0;
+      let currentPeriod = 0;
+      let periodDay = 0;
+      
+      for (let i = 0; i < 365 && currentPeriod < tradingPeriods.length; i++) {
         const date = new Date(startDate);
         date.setDate(date.getDate() + i);
         
-        // Simulate daily returns based on strategy performance
-        const dailyReturn = (Math.random() - 0.48) * (netProfit / 100) * 0.01;
-        cumulativeReturn += dailyReturn;
+        const period = tradingPeriods[currentPeriod];
+        
+        // Generate realistic daily returns based on current period
+        let baseReturn = 0;
+        switch (period.trend) {
+          case 'up':
+            baseReturn = 0.002 + (Math.random() * 0.004); // 0.2% to 0.6% daily
+            break;
+          case 'down':
+            baseReturn = -0.003 - (Math.random() * 0.005); // -0.3% to -0.8% daily
+            break;
+          case 'flat':
+            baseReturn = (Math.random() - 0.5) * 0.002; // -0.1% to +0.1% daily
+            break;
+        }
+        
+        // Add volatility and occasional large moves
+        const volatilityFactor = (Math.random() - 0.5) * period.volatility * 2;
+        const occasionalSpike = Math.random() < 0.05 ? (Math.random() - 0.5) * 0.03 : 0; // 5% chance of big move
+        
+        const dailyReturn = baseReturn + volatilityFactor + occasionalSpike;
+        portfolioValue *= (1 + dailyReturn);
+        
+        // Update peak for drawdown calculation
+        if (portfolioValue > peak) {
+          peak = portfolioValue;
+        }
+        
+        // Calculate drawdown as percentage from peak
+        const drawdown = ((portfolioValue - peak) / peak) * 100;
         
         performanceData.push({
           date: date.toISOString().split('T')[0],
-          equity: Math.round(cumulativeReturn),
-          drawdown: Math.max(0, (Math.random() * parseFloat((Math.random() * 25 + 5).toFixed(2))) * -1)
+          equity: Math.round(portfolioValue),
+          drawdown: Math.min(0, drawdown) // Ensure drawdown is negative or zero
+        });
+        
+        periodDay++;
+        if (periodDay >= period.days) {
+          currentPeriod++;
+          periodDay = 0;
+        }
+      }
+      
+      // Fill remaining days if needed
+      while (performanceData.length < 365) {
+        const lastEntry = performanceData[performanceData.length - 1];
+        const date = new Date(lastEntry.date);
+        date.setDate(date.getDate() + 1);
+        
+        const dailyReturn = (Math.random() - 0.5) * 0.01;
+        portfolioValue *= (1 + dailyReturn);
+        
+        if (portfolioValue > peak) peak = portfolioValue;
+        const drawdown = ((portfolioValue - peak) / peak) * 100;
+        
+        performanceData.push({
+          date: date.toISOString().split('T')[0],
+          equity: Math.round(portfolioValue),
+          drawdown: Math.min(0, drawdown)
         });
       }
       
