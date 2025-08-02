@@ -354,7 +354,30 @@ export default function Strategies() {
                                   {strategy.description || "No description provided"}
                                 </p>
                               </div>
-                              <Edit className="h-4 w-4 text-slate-400" />
+                              <div className="flex space-x-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleLoadStrategy(strategy.id);
+                                    setActiveTab("editor");
+                                  }}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteStrategyMutation.mutate(strategy.id);
+                                  }}
+                                  disabled={deleteStrategyMutation.isPending}
+                                >
+                                  <Trash2 className="h-3 w-3 text-red-500" />
+                                </Button>
+                              </div>
                             </div>
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-2">
@@ -376,17 +399,6 @@ export default function Strategies() {
                                   }}
                                 >
                                   <Play className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleLoadStrategy(strategy.id);
-                                    setActiveTab("editor");
-                                  }}
-                                >
-                                  <Edit className="h-3 w-3" />
                                 </Button>
                               </div>
                             </div>
@@ -801,14 +813,6 @@ export default function Strategies() {
                           >
                             <Save className="h-4 w-4" />
                             <span>{saveStrategyMutation.isPending ? "Saving..." : "Save Strategy"}</span>
-                          </Button>
-                          <Button
-                            variant="outline"
-                            onClick={resetForm}
-                            className="flex items-center space-x-2"
-                          >
-                            <Plus className="h-4 w-4" />
-                            <span>New Strategy</span>
                           </Button>
                         </div>
                         {selectedStrategy && (
