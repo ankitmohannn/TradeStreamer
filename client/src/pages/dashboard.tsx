@@ -195,7 +195,7 @@ export default function Dashboard() {
             <div className="lg:col-span-3">
               <ChartArea selectedIndex={selectedIndex} />
             </div>
-            <div>
+            <div className="space-y-6">
               {/* Quick Actions */}
               <Card className="border-slate-200 shadow-sm">
                 <CardContent className="p-4">
@@ -223,50 +223,50 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
               </Card>
-            </div>
-          </div>
 
-          {/* Auto Trade Section */}
-          <Card className="border-slate-200 shadow-sm mb-6">
-            <CardContent className="p-6">
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">Auto Trading</h3>
-                    <p className="text-sm text-slate-600 mt-1">Control automatic strategy execution for {selectedIndex}</p>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    {autoTradeStates[selectedIndex] ? (
-                      <Square className="h-5 w-5 text-red-600" />
-                    ) : (
-                      <Play className="h-5 w-5 text-green-600" />
-                    )}
-                    <div className="flex items-center space-x-2">
-                      <Label htmlFor="auto-trade" className="text-sm font-medium">
-                        {autoTradeStates[selectedIndex] ? "Stop Auto Trade" : "Start Auto Trade"}
-                      </Label>
-                      <Switch
-                        id="auto-trade"
-                        checked={autoTradeStates[selectedIndex] || false}
-                        onCheckedChange={(active) => 
-                          setAutoTradeStates(prev => ({ ...prev, [selectedIndex]: active }))
+              {/* Auto Trade Section */}
+              <Card className="border-slate-200 shadow-sm">
+                <CardContent className="p-6">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold text-slate-900">Auto Trading</h3>
+                        <p className="text-sm text-slate-600 mt-1">Control automatic strategy execution for {selectedIndex}</p>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        {autoTradeStates[selectedIndex] ? (
+                          <Square className="h-5 w-5 text-red-600" />
+                        ) : (
+                          <Play className="h-5 w-5 text-green-600" />
+                        )}
+                        <div className="flex items-center space-x-2">
+                          <Label htmlFor="auto-trade" className="text-sm font-medium">
+                            {autoTradeStates[selectedIndex] ? "Stop Auto Trade" : "Start Auto Trade"}
+                          </Label>
+                          <Switch
+                            id="auto-trade"
+                            checked={autoTradeStates[selectedIndex] || false}
+                            onCheckedChange={(active) => 
+                              setAutoTradeStates(prev => ({ ...prev, [selectedIndex]: active }))
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-50 p-4 rounded-lg">
+                      <p className="text-sm text-slate-700">
+                        {autoTradeStates[selectedIndex]
+                          ? "Auto trading is ON. Strategies will automatically execute trades based on signals."
+                          : "Auto trading is OFF. Strategies will show signals but won't execute trades automatically."
                         }
-                      />
+                      </p>
                     </div>
                   </div>
-                </div>
-
-                <div className="bg-slate-50 p-4 rounded-lg">
-                  <p className="text-sm text-slate-700">
-                    {autoTradeStates[selectedIndex]
-                      ? "Auto trading is ON. Strategies will automatically execute trades based on signals."
-                      : "Auto trading is OFF. Strategies will show signals but won't execute trades automatically."
-                    }
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
 
           {/* Manual Trading and Active Trades */}
           <TradingPanel 
