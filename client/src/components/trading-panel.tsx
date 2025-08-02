@@ -24,7 +24,7 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   const queryClient = useQueryClient();
   const [liveSignals, setLiveSignals] = useState<TradingSignal[]>([]);
   const [liveTrades, setLiveTrades] = useState<any[]>([]);
-  const [signalProcessorActive, setSignalProcessorActive] = useState(false);
+  const signalProcessorActive = true; // Always active - no toggle needed
 
   // Fetch active positions and trades
   const { data: positions = [] } = useQuery<Position[]>({
@@ -218,15 +218,6 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
     return () => clearInterval(interval);
   }, [signalProcessorActive, activeStrategies, selectedIndex, toast]);
 
-  const toggleSignalProcessor = () => {
-    setSignalProcessorActive(!signalProcessorActive);
-    toast({
-      title: signalProcessorActive ? "Signal Processor Deactivated" : "Signal Processor Activated",
-      description: signalProcessorActive 
-        ? "Live strategy signals are now disabled" 
-        : "Live strategy signals are now active",
-    });
-  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -317,22 +308,9 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
                 </Badge>
               )}
             </div>
-            <div className="flex items-center space-x-2">
-              <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
-                {activeAlgoTrades.length} active
-              </span>
-              <div className="flex items-center space-x-2">
-                <Label htmlFor="signal-processor" className="text-xs text-slate-600">
-                  Live Signals
-                </Label>
-                <Switch
-                  id="signal-processor"
-                  checked={signalProcessorActive}
-                  onCheckedChange={toggleSignalProcessor}
-                  disabled={activeStrategies.length === 0}
-                />
-              </div>
-            </div>
+            <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
+              {activeAlgoTrades.length} active
+            </span>
           </div>
           
           {/* Live Signals Display */}
@@ -409,23 +387,12 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
           ) : (
             <div className="text-center text-slate-500 py-8 text-sm">
               <div className="mb-2">No active algo trades</div>
-              <div className="text-xs text-slate-400 mb-4">
+              <div className="text-xs text-slate-400">
                 {activeStrategies.length === 0 
                   ? "No active strategies found for this index"
-                  : "Toggle live signals to start receiving strategy trades"
+                  : "Live signals are active. Strategy trades will appear here automatically."
                 }
               </div>
-              {activeStrategies.length > 0 && !signalProcessorActive && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={toggleSignalProcessor}
-                  className="flex items-center space-x-2"
-                >
-                  <Activity className="h-4 w-4" />
-                  <span>Enable Live Signals</span>
-                </Button>
-              )}
             </div>
           )}
         </CardContent>
