@@ -1,0 +1,185 @@
+# Replit AI Prompt: Trade2Optionss Auto Trading Web App
+
+## Project Overview
+Create a complete, anonymous auto trading web application called "Trade2Optionss" with both manual trade input and webhook capabilities for TradingView alerts. The app should be beginner-friendly, mobile-responsive, and deployment-ready.
+
+## Technical Stack
+- **Frontend**: React.js with Vite
+- **Backend**: Node.js + Express
+- **Database**: MongoDB (with Mongoose)
+- **Additional**: Telegram bot integration (optional)
+
+## Core Features Required
+
+### 1. Frontend Requirements
+Create a clean, mobile-first React application with:
+- **Trade Input Form** containing:
+  - Symbol selector (dropdown with common trading pairs: EURUSD, GBPUSD, XAUUSD, etc.)
+  - Lot size input (number field, default 0.01)
+  - Entry price input (optional, number field)
+  - Take profit input (required, number field)
+  - Stop loss input (required, number field)
+  - Side toggle (Buy/Sell buttons with active state)
+  - Submit button to send trade to backend
+- **Trade History Display** showing recent trades in a simple table/list
+- **Status Messages** for success/error feedback
+- **Responsive Design** that works on mobile and desktop
+- **Anonymous Styling** - clean, professional, no branding
+
+### 2. Backend Requirements
+Build an Express.js server with:
+- **Webhook Endpoint** (`POST /webhook`) to receive TradingView alerts
+- **Manual Trade Endpoint** (`POST /trade`) for frontend submissions
+- **Get Trades Endpoint** (`GET /trades`) to fetch trade history
+- **Request Validation** for all incoming trade data
+- **Error Handling** with proper HTTP status codes
+- **CORS Configuration** for frontend communication
+- **Environment Variables** support via .env file
+
+### 3. Database Schema
+MongoDB collection for trades with fields:
+- `timestamp` (Date, default: now)
+- `symbol` (String, required)
+- `lotSize` (Number, required)
+- `entryPrice` (Number, optional)
+- `takeProfit` (Number, required)
+- `stopLoss` (Number, required)
+- `side` (String, enum: ['BUY', 'SELL'])
+- `source` (String, enum: ['MANUAL', 'TRADINGVIEW'])
+- `status` (String, default: 'PENDING')
+
+### 4. File Structure
+```
+trade2optionss/
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── components/
+│   │   │   ├── TradeForm.jsx
+│   │   │   └── TradeHistory.jsx
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   └── styles/
+│   │       └── App.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── server/                 # Node.js backend
+│   ├── index.js
+│   ├── models/
+│   │   └── Trade.js
+│   ├── routes/
+│   │   └── trades.js
+│   ├── middleware/
+│   │   └── validation.js
+│   ├── utils/
+│   │   └── telegram.js
+│   ├── .env.example
+│   └── package.json
+├── README.md
+└── replit.nix
+```
+
+### 5. Environment Variables
+Include support for:
+```
+# Server Configuration
+PORT=3001
+NODE_ENV=development
+
+# Database
+MONGODB_URI=mongodb://localhost:27017/trade2optionss
+
+# Telegram Bot (Optional)
+TELEGRAM_BOT_TOKEN=your_bot_token_here
+TELEGRAM_CHAT_ID=your_chat_id_here
+
+# Frontend URL (for CORS)
+CLIENT_URL=http://localhost:5173
+```
+
+### 6. Key Functionalities
+
+#### Webhook Handler
+- Accept POST requests with JSON payload:
+```json
+{
+  "symbol": "EURUSD",
+  "lotSize": 0.01,
+  "side": "BUY",
+  "takeProfit": 1.1050,
+  "stopLoss": 1.1000,
+  "entryPrice": 1.1025
+}
+```
+
+#### Manual Trade Submission
+- Same JSON structure as webhook
+- Add client-side validation
+- Show success/error messages
+
+#### Telegram Integration
+- Send formatted trade alerts to Telegram chat
+- Include all trade details in message
+- Handle errors gracefully if Telegram fails
+
+### 7. Deployment Configuration
+- **Replit**: Include replit.nix and .replit files
+- **Package.json scripts**: dev, start, build
+- **Concurrently**: Run both frontend and backend in development
+- **Build process**: Production-ready build commands
+
+## Specific Requirements
+
+### Code Quality
+- Add comprehensive comments explaining each function
+- Use modern JavaScript (ES6+) features
+- Implement proper error handling and validation
+- Follow RESTful API conventions
+
+### User Experience
+- Loading states for form submission
+- Clear success/error messages
+- Responsive design for mobile devices
+- Fast load times and smooth interactions
+
+### Security & Best Practices
+- Input validation on both frontend and backend
+- Environment variable protection
+- CORS configuration
+- Rate limiting for webhook endpoint
+- Sanitize user inputs
+
+## Deliverables Needed
+
+1. **Complete Working Code** with all files and configurations
+2. **README.md** with:
+   - Setup instructions
+   - How to run locally
+   - Environment variable configuration
+   - Deployment steps
+   - API documentation
+3. **Package.json** files with all dependencies
+4. **Replit Configuration** files (.replit, replit.nix)
+5. **Sample .env** file with placeholder values
+
+## Additional Instructions
+- Assume zero coding knowledge - add beginner-friendly comments
+- Make the app ready to deploy with minimal configuration
+- Include error handling for common issues (database connection, API failures)
+- Ensure the app works offline for manual trades (with proper error messages)
+- Add basic logging for debugging purposes
+
+## Success Criteria
+The final application should:
+- Accept manual trades through the web interface
+- Receive and process TradingView webhook alerts
+- Store all trades in MongoDB
+- Send Telegram notifications (if configured)
+- Display trade history
+- Work on mobile devices
+- Be deployable to Replit with one click
+
+---
+
+**Note**: Please create all files with proper structure, include all necessary dependencies in package.json files, and ensure the app is production-ready with proper error handling and user feedback.

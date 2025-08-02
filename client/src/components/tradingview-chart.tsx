@@ -23,8 +23,9 @@ export default function TradingViewChart({
 }: TradingViewChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
-  const [containerId] = useState(() => `tradingview_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
-  const [isScriptLoaded, setIsScriptLoaded] = useState(false);
+  const [containerId] = useState(() => `tradingview_${Math.random().toString(36).substr(2, 9)}`);
+  const [isLoading, setIsLoading] = useState(true);
+  const [chartReady, setChartReady] = useState(false);
 
   // Map our symbols to TradingView symbols
   const getSymbolMapping = (symbol: string) => {
@@ -39,136 +40,184 @@ export default function TradingViewChart({
     return mapping[symbol] || 'NSE:NIFTY';
   };
 
-  // Load TradingView script once
+  // Load TradingView script
   useEffect(() => {
     const loadTradingViewScript = () => {
-      return new Promise<void>((resolve, reject) => {
+      return new Promise<void>((resolve) => {
         if (window.TradingView) {
-          setIsScriptLoaded(true);
           resolve();
           return;
         }
 
+        // Check if script already exists
         const existingScript = document.querySelector('script[src="https://s3.tradingview.com/tv.js"]');
         if (existingScript) {
-          setIsScriptLoaded(true);
-          resolve();
+          // If script exists but TradingView isn't available yet, wait for it
+          const checkTradingView = () => {
+            if (window.TradingView) {
+              resolve();
+            } else {
+              setTimeout(checkTradingView, 100);
+            }
+          };
+          checkTradingView();
           return;
         }
 
         const script = document.createElement('script');
         script.src = 'https://s3.tradingview.com/tv.js';
+        script.async = true;
         script.onload = () => {
-          setIsScriptLoaded(true);
           resolve();
         };
-        script.onerror = () => reject(new Error('Failed to load TradingView script'));
+        script.onerror = () => {
+          console.error('Failed to load TradingView script');
+          resolve(); // Still resolve to avoid hanging
+        };
         document.head.appendChild(script);
       });
     };
 
-    loadTradingViewScript().catch(console.error);
+    const initializeScript = async () => {
+      await loadTradingViewScript();
+      setIsLoading(false);
+    };
+
+    initializeScript();
   }, []);
 
-  // Create/update chart when script is loaded or props change
+  // Initialize chart when script is loaded
   useEffect(() => {
-    if (!isScriptLoaded || !window.TradingView || !containerRef.current) {
+    if (isLoading || !containerRef.current || !window.TradingView) {
       return;
     }
 
-    // Cleanup previous widget
-    if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
+    const initializeWidget = async () => {
       try {
-        widgetRef.current.remove();
-      } catch (error) {
-        console.warn('Error removing TradingView widget:', error);
-      }
-    }
-
-    // Clear container
-    if (containerRef.current) {
-      containerRef.current.innerHTML = '';
-    }
-
-    // Create new widget with delay to prevent conflicts
-    const timer = setTimeout(() => {
-      try {
-        if (containerRef.current && window.TradingView) {
-          widgetRef.current = new window.TradingView.widget({
-            container_id: containerId,
-            width: width,
-            height: height,
-            symbol: getSymbolMapping(symbol),
-            interval: interval,
-            timezone: "Asia/Kolkata",
-            theme: theme,
-            style: "1",
-            locale: "en",
-            toolbar_bg: "#f1f3f6",
-            enable_publishing: false,
-            hide_top_toolbar: false,
-            hide_legend: false,
-            save_image: false,
-            details: true,
-            hotlist: true,
-            calendar: false,
-            studies: [
-              "MASimple@tv-basicstudies",
-              "RSI@tv-basicstudies"
-            ],
-            show_popup_button: true,
-            popup_width: "1000",
-            popup_height: "650",
-            allow_symbol_change: false,
-            watchlist: [
-              "NSE:NIFTY",
-              "NSE:BANKNIFTY", 
-              "BSE:SENSEX",
-              "COMEX:GC1!",
-              "COINBASE:BTCUSD",
-              "NYMEX:CL1!"
-            ]
-          });
+        // Clear any existing widget
+        if (widgetRef.current) {
+          if (typeof widgetRef.current.remove === 'function') {
+            widgetRef.current.remove();
+          }
+          widgetRef.current = null;
         }
-      } catch (error) {
-        console.error('Error creating TradingView widget:', error);
-      }
-    }, 100);
+        
+        // Clear container
+        if (containerRef.current) {
+          containerRef.current.innerHTML = '';
+        }
 
-    return () => {
-      clearTimeout(timer);
+        // Create widget div
+        const widgetDiv = document.createElement('div');
+        widgetDiv.id = containerId;
+        widgetDiv.style.height = `${height}px`;
+        widgetDiv.style.width = '100%';
+        
+        if (containerRef.current) {
+          containerRef.current.appendChild(widgetDiv);
+        }
+
+        // Small delay to ensure DOM is ready
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        // Create TradingView widget
+        widgetRef.current = new window.TradingView.widget({
+          container_id: containerId,
+          width: width,
+          height: height,
+          symbol: getSymbolMapping(symbol),
+          interval: interval,
+          timezone: "Asia/Kolkata",
+          theme: theme,
+          style: "1", // Candlestick
+          locale: "en",
+          toolbar_bg: "#f1f3f6",
+          enable_publishing: false,
+          hide_top_toolbar: false,
+          hide_legend: false,
+          save_image: false,
+          details: true,
+          hotlist: true,
+          calendar: false,
+          studies: [
+            "Volume@tv-basicstudies",
+            "MASimple@tv-basicstudies",
+            "RSI@tv-basicstudies"
+          ],
+          show_popup_button: false,
+          allow_symbol_change: false,
+          disabled_features: [
+            'use_localstorage_for_settings',
+            'volume_force_overlay'
+          ],
+          enabled_features: [
+            'study_templates'
+          ],
+          loading_screen: { backgroundColor: '#ffffff' },
+          overrides: {
+            'paneProperties.background': '#ffffff',
+            'paneProperties.vertGridProperties.color': '#f0f0f0',
+            'paneProperties.horzGridProperties.color': '#f0f0f0',
+            'symbolWatermarkProperties.transparency': 90,
+            'scalesProperties.textColor': '#666666'
+          },
+          autosize: true
+        });
+
+        setChartReady(true);
+      } catch (error) {
+        console.error('TradingView chart initialization error:', error);
+        setChartReady(false);
+      }
     };
-  }, [isScriptLoaded, symbol, interval, theme, height, width, containerId]);
+
+    initializeWidget();
+  }, [isLoading, symbol, interval, theme, height, width, containerId]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
+      if (widgetRef.current) {
         try {
-          widgetRef.current.remove();
+          if (typeof widgetRef.current.remove === 'function') {
+            widgetRef.current.remove();
+          }
         } catch (error) {
           console.warn('Error cleaning up TradingView widget:', error);
         }
+        widgetRef.current = null;
       }
     };
   }, []);
 
   return (
-    <div className="w-full">
-      {!isScriptLoaded && (
-        <div className="flex items-center justify-center h-96 bg-slate-50 rounded-lg">
+    <div className="w-full relative">
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-50 rounded-lg z-10">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
             <p className="text-sm text-slate-600">Loading TradingView chart...</p>
           </div>
         </div>
       )}
+      
       <div 
         ref={containerRef}
-        id={containerId}
-        className={`w-full ${!isScriptLoaded ? 'hidden' : ''}`}
+        className={`w-full rounded-lg ${isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-500`}
         style={{ minHeight: height }}
       />
+      
+      {!isLoading && !chartReady && (
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-100 rounded-lg">
+          <div className="text-center">
+            <div className="animate-pulse">
+              <div className="h-4 bg-slate-300 rounded w-32 mx-auto mb-2"></div>
+              <div className="h-3 bg-slate-200 rounded w-24 mx-auto"></div>
+            </div>
+            <p className="text-sm text-slate-600 mt-3">Initializing chart...</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

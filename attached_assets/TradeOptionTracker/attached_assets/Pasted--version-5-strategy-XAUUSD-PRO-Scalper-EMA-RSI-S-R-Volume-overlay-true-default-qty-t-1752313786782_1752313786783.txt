@@ -1,0 +1,66 @@
+//@version=5
+strategy("XAUUSD PRO Scalper (EMA + RSI + S/R + Volume) ✅", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=10)
+
+// === INPUTS === //
+fastEMA = input.int(14, title="Fast EMA")
+slowEMA = input.int(50, title="Slow EMA")
+rsiLen = input.int(14, title="RSI Length")
+volMultiplier = input.float(1.5, title="Volume Surge Multiplier")
+s_r_lookback = input.int(20, title="Support/Resistance Lookback")
+riskReward = input.float(2.0, title="Risk-Reward Ratio")
+slRangeFactor = input.float(0.5, title="SL Range Factor", minval=0.1)
+showLevels = input.bool(true, title="Show SL/TP Lines")
+
+// === INDICATORS === //
+emaFast = ta.ema(close, fastEMA)
+emaSlow = ta.ema(close, slowEMA)
+rsi = ta.rsi(close, rsiLen)
+avgVolume = ta.sma(volume, 20)
+
+// === VOLUME CONDITION === //
+volumeCondition = volume > avgVolume * volMultiplier
+
+// === SUPPORT/RESISTANCE === //
+support = ta.lowest(low, s_r_lookback)
+resistance = ta.highest(high, s_r_lookback)
+
+// === PRICE RANGE === //
+priceRange = resistance - support
+slDistance = priceRange * slRangeFactor
+tpDistance = slDistance * riskReward
+
+// === TREND CONDITIONS === //
+isBullish = emaFast > emaSlow
+isBearish = emaFast < emaSlow
+
+// === LONG CONDITIONS === //
+longCond = isBullish and close > support and close < emaFast and rsi < 60 and volumeCondition
+if (longCond)
+    strategy.entry("Buy", strategy.long)
+    strategy.exit("Sell to Close", from_entry="Buy", stop=close - slDistance, limit=close + tpDistance)
+
+// === SHORT CONDITIONS === //
+shortCond = isBearish and close < resistance and close > emaFast and rsi > 40 and volumeCondition
+if (shortCond)
+    strategy.entry("Sell", strategy.short)
+    strategy.exit("Buy to Close", from_entry="Sell", stop=close + slDistance, limit=close - tpDistance)
+
+// === PLOTTING === //
+plot(emaFast, title="Fast EMA", color=color.orange)
+plot(emaSlow, title="Slow EMA", color=color.blue)
+
+// Signal Labels
+plotshape(longCond, title="Long Signal", location=location.belowbar, color=color.green, style=shape.labelup, text="BUY")
+plotshape(shortCond, title="Short Signal", location=location.abovebar, color=color.red, style=shape.labeldown, text="SELL")
+
+// === PLOT SL/TP LEVELS === //
+entryPrice = strategy.opentrades > 0 ? strategy.opentrades.entry_price(0) : na
+longStop = strategy.position_size > 0 ? entryPrice - slDistance : na
+longTarget = strategy.position_size > 0 ? entryPrice + tpDistance : na
+shortStop = strategy.position_size < 0 ? entryPrice + slDistance : na
+shortTarget = strategy.position_size < 0 ? entryPrice - tpDistance : na
+
+plot(showLevels and not na(longStop) ? longStop : na, title="Long SL", color=color.red, linewidth=1, style=plot.style_linebr)
+plot(showLevels and not na(longTarget) ? longTarget : na, title="Long TP", color=color.green, linewidth=1, style=plot.style_linebr)
+plot(showLevels and not na(shortStop) ? shortStop : na, title="Short SL", color=color.red, linewidth=1, style=plot.style_linebr)
+plot(showLevels and not na(shortTarget) ? shortTarget : na, title="Short TP", color=color.green, linewidth=1, style=plot.style_linebr)
