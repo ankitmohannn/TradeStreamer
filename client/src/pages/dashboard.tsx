@@ -77,8 +77,7 @@ export default function Dashboard() {
               <nav className="flex space-x-6">
                 <a href="/" className="text-slate-900 font-medium border-b-2 border-green-500 pb-2">Dashboard</a>
                 <a href="/strategies" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Strategies</a>
-                <a href="#" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Analytics</a>
-                <a href="#" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Settings</a>
+                <a href="/analytics" className="text-slate-600 hover:text-slate-900 pb-2 transition duration-200">Analytics</a>
               </nav>
             </div>
           </div>
