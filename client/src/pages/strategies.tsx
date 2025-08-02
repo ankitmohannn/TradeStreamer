@@ -13,10 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { Code, Play, BarChart3, TrendingUp, Save, Trash2, Edit, Settings, Plus, FileCode, Target, Activity, DollarSign, Percent, TrendingDown, Users, Calendar } from "lucide-react";
+import { Code, Play, BarChart3, TrendingUp, Save, Trash2, Edit, Settings, Plus, FileCode, Target, Activity, DollarSign, Percent, TrendingDown, Users, Calendar, LineChart } from "lucide-react";
 import TradingViewChart from "@/components/tradingview-chart";
 import Header from "@/components/header";
 import WebhookDemo from "@/components/webhook-demo";
+import { LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import type { PineScript } from "@shared/schema";
 
 // Default Pine Script template
@@ -242,10 +243,16 @@ export default function Strategies() {
       return;
     }
 
+    // Get the selected strategy to use its data
+    const currentStrategy = selectedStrategy ? strategies.find(s => s.id === selectedStrategy) : null;
+    const backtestSymbol = currentStrategy?.assignedIndex || chartSymbol;
+    const backtestTimeframe = currentStrategy?.timeframe || timeframe;
+    const backtestStrategyName = currentStrategy?.name || strategyName || "Untitled Strategy";
+
     setIsBacktesting(true);
     toast({
       title: "Backtest Started",
-      description: `Running backtest on ${chartSymbol} with ${timeframe} timeframe...`,
+      description: `Running backtest on ${backtestSymbol} with ${backtestTimeframe} timeframe for ${backtestStrategyName}...`,
     });
 
     // Simulate TradingView-like backtesting with realistic results
@@ -256,6 +263,26 @@ export default function Strategies() {
       const netProfit = (Math.random() * 80000 - 20000);
       const grossProfit = Math.abs(netProfit) + (Math.random() * 50000 + 10000);
       const grossLoss = grossProfit - netProfit;
+      
+      // Generate performance data for the chart
+      const performanceData = [];
+      let cumulativeReturn = 100000; // Starting capital
+      const startDate = new Date('2022-01-01');
+      
+      for (let i = 0; i < 365; i++) {
+        const date = new Date(startDate);
+        date.setDate(date.getDate() + i);
+        
+        // Simulate daily returns based on strategy performance
+        const dailyReturn = (Math.random() - 0.48) * (netProfit / 100) * 0.01;
+        cumulativeReturn += dailyReturn;
+        
+        performanceData.push({
+          date: date.toISOString().split('T')[0],
+          equity: Math.round(cumulativeReturn),
+          drawdown: Math.max(0, (Math.random() * parseFloat((Math.random() * 25 + 5).toFixed(2))) * -1)
+        });
+      }
       
       const mockResults = {
         totalTrades,
@@ -274,19 +301,20 @@ export default function Strategies() {
         maxWin: (Math.random() * 5000 + 1000).toFixed(2),
         maxLoss: (Math.random() * 3000 + 500).toFixed(2),
         period: "2022-01-01 to 2024-12-31",
-        symbol: chartSymbol,
-        timeframe: timeframe,
-        strategyName: strategyName || "Untitled Strategy",
+        symbol: backtestSymbol,
+        timeframe: backtestTimeframe,
+        strategyName: backtestStrategyName,
         commission: (totalTrades * 2.5).toFixed(2),
         totalDaysInMarket: Math.floor(Math.random() * 500) + 200,
-        avgDaysPerTrade: (Math.random() * 10 + 1).toFixed(1)
+        avgDaysPerTrade: (Math.random() * 10 + 1).toFixed(1),
+        performanceData
       };
       
       setBacktestResults(mockResults);
       setIsBacktesting(false);
       toast({
         title: "Backtest Complete",
-        description: `Analysis complete: ${mockResults.totalTrades} trades, ${mockResults.winRate}% win rate`,
+        description: `Analysis complete: ${mockResults.totalTrades} trades, ${mockResults.winRate}% win rate on ${backtestSymbol}`,
       });
     }, 4000);
   };
@@ -676,47 +704,109 @@ export default function Strategies() {
                         
                         <TabsContent value="performance" className="space-y-4">
                           <div className="bg-slate-50 p-6 rounded-lg">
-                            <h4 className="font-semibold text-slate-900 mb-4">Equity Curve</h4>
-                            <div className="h-64 flex items-center justify-center bg-white rounded border">
-                              <div className="text-center">
-                                <BarChart3 className="h-12 w-12 text-slate-400 mx-auto mb-2" />
-                                <p className="text-slate-600">Performance chart visualization</p>
-                                <p className="text-sm text-slate-500 mt-1">
-                                  Historical performance data for {backtestResults.strategyName}
-                                </p>
-                                <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
-                                  <div>
-                                    <p className="text-slate-500">Starting Capital</p>
-                                    <p className="font-semibold">₹1,00,000</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-slate-500">Final Value</p>
-                                    <p className={`font-semibold ${
-                                      parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
-                                    }`}>
-                                      ₹{(100000 + parseFloat(backtestResults.netProfit)).toLocaleString()}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-slate-500">Return %</p>
-                                    <p className={`font-semibold ${
-                                      parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
-                                    }`}>
-                                      {(parseFloat(backtestResults.netProfit) / 100000 * 100).toFixed(2)}%
-                                    </p>
-                                  </div>
+                            <div className="flex items-center justify-between mb-4">
+                              <h4 className="font-semibold text-slate-900">Equity Curve</h4>
+                              <div className="flex items-center space-x-4 text-sm">
+                                <div className="flex items-center space-x-2">
+                                  <div className="w-3 h-3 bg-blue-500 rounded"></div>
+                                  <span className="text-slate-600">Portfolio Value</span>
                                 </div>
+                                <div className="flex items-center space-x-2">
+                                  <div className="w-3 h-3 bg-red-500 rounded"></div>
+                                  <span className="text-slate-600">Drawdown</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="bg-white rounded border p-4">
+                              <ResponsiveContainer width="100%" height={300}>
+                                <RechartsLineChart data={backtestResults.performanceData}>
+                                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                  <XAxis 
+                                    dataKey="date" 
+                                    tick={{ fontSize: 12 }}
+                                    tickFormatter={(value) => {
+                                      const date = new Date(value);
+                                      return `${date.getMonth() + 1}/${date.getDate().toString().slice(-2)}`;
+                                    }}
+                                  />
+                                  <YAxis 
+                                    tick={{ fontSize: 12 }}
+                                    tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}K`}
+                                  />
+                                  <Tooltip 
+                                    formatter={(value, name) => {
+                                      const numValue = typeof value === 'number' ? value : parseFloat(value.toString());
+                                      return [
+                                        name === 'equity' ? `₹${numValue.toLocaleString()}` : `${numValue.toFixed(2)}%`,
+                                        name === 'equity' ? 'Portfolio Value' : 'Drawdown'
+                                      ];
+                                    }}
+                                    labelFormatter={(label) => {
+                                      const date = new Date(label.toString());
+                                      return date.toLocaleDateString();
+                                    }}
+                                  />
+                                  <Line 
+                                    type="monotone" 
+                                    dataKey="equity" 
+                                    stroke="#3b82f6" 
+                                    strokeWidth={3}
+                                    dot={false}
+                                  />
+                                  <Line 
+                                    type="monotone" 
+                                    dataKey="drawdown" 
+                                    stroke="#ef4444" 
+                                    strokeWidth={2}
+                                    strokeDasharray="5 5"
+                                    dot={false}
+                                  />
+                                </RechartsLineChart>
+                              </ResponsiveContainer>
+                            </div>
+                            <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
+                              <div className="text-center p-3 bg-white rounded border">
+                                <p className="text-slate-500">Starting Capital</p>
+                                <p className="font-semibold text-lg">₹1,00,000</p>
+                              </div>
+                              <div className="text-center p-3 bg-white rounded border">
+                                <p className="text-slate-500">Final Value</p>
+                                <p className={`font-semibold text-lg ${
+                                  parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  ₹{(100000 + parseFloat(backtestResults.netProfit)).toLocaleString()}
+                                </p>
+                              </div>
+                              <div className="text-center p-3 bg-white rounded border">
+                                <p className="text-slate-500">Total Return</p>
+                                <p className={`font-semibold text-lg ${
+                                  parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                  {(parseFloat(backtestResults.netProfit) / 100000 * 100).toFixed(2)}%
+                                </p>
                               </div>
                             </div>
                           </div>
                           
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="bg-white p-4 rounded-lg border">
-                              <h5 className="font-semibold text-slate-900 mb-3">Monthly Returns Distribution</h5>
-                              <div className="h-32 flex items-center justify-center bg-slate-50 rounded">
-                                <div className="text-center">
-                                  <BarChart3 className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                                  <p className="text-sm text-slate-600">Returns histogram</p>
+                              <h5 className="font-semibold text-slate-900 mb-3">Risk Metrics</h5>
+                              <div className="space-y-3">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-sm text-slate-600">Maximum Drawdown</span>
+                                  <span className="font-semibold text-red-600">-{backtestResults.maxDrawdown}%</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                  <span className="text-sm text-slate-600">Sharpe Ratio</span>
+                                  <span className="font-semibold text-blue-600">{backtestResults.sharpeRatio}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                  <span className="text-sm text-slate-600">Profit Factor</span>
+                                  <span className="font-semibold text-green-600">{backtestResults.profitFactor}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                  <span className="text-sm text-slate-600">Win Rate</span>
+                                  <span className="font-semibold text-purple-600">{backtestResults.winRate}%</span>
                                 </div>
                               </div>
                             </div>
