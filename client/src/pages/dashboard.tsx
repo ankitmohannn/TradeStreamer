@@ -9,7 +9,9 @@ import TradesTable from "@/components/trades-table";
 import SignalNotification from "@/components/signal-notification";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Settings, BarChart3, Percent, Menu, Code } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { TrendingUp, Settings, BarChart3, Percent, Menu, Code, Play, Square } from "lucide-react";
 import { useState } from "react";
 
 export default function Dashboard() {
@@ -188,47 +190,93 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          {/* Chart and Trading Panel */}
+          {/* Chart and Quick Actions */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
             <div className="lg:col-span-3">
               <ChartArea selectedIndex={selectedIndex} />
             </div>
             <div>
-              <TradingPanel 
-                selectedIndex={selectedIndex}
-                selectedBroker={selectedBroker}
-                autoTradeActive={autoTradeStates[selectedIndex] || false}
-                onAutoTradeToggle={(active) => 
-                  setAutoTradeStates(prev => ({ ...prev, [selectedIndex]: active }))
-                }
-              />
+              {/* Quick Actions */}
+              <Card className="border-slate-200 shadow-sm">
+                <CardContent className="p-4">
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900">Quick Actions</h3>
+                      <p className="text-sm text-slate-600 mt-1">Manage strategies and analytics</p>
+                    </div>
+                    <div className="space-y-2">
+                      <a 
+                        href="/strategies"
+                        className="w-full inline-flex items-center justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                      >
+                        <Code className="mr-2 h-4 w-4" />
+                        Strategy Lab
+                      </a>
+                      <a 
+                        href="/analytics"
+                        className="w-full inline-flex items-center justify-center px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
+                      >
+                        <BarChart3 className="mr-2 h-4 w-4" />
+                        Analytics
+                      </a>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
 
-          {/* Quick Actions */}
+          {/* Auto Trade Section */}
           <Card className="border-slate-200 shadow-sm mb-6">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-900">Quick Actions</h3>
-                  <p className="text-sm text-slate-600 mt-1">Manage your trading strategies and test integrations</p>
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900">Auto Trading</h3>
+                    <p className="text-sm text-slate-600 mt-1">Control automatic strategy execution for {selectedIndex}</p>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    {autoTradeStates[selectedIndex] ? (
+                      <Square className="h-5 w-5 text-red-600" />
+                    ) : (
+                      <Play className="h-5 w-5 text-green-600" />
+                    )}
+                    <div className="flex items-center space-x-2">
+                      <Label htmlFor="auto-trade" className="text-sm font-medium">
+                        {autoTradeStates[selectedIndex] ? "Stop Auto Trade" : "Start Auto Trade"}
+                      </Label>
+                      <Switch
+                        id="auto-trade"
+                        checked={autoTradeStates[selectedIndex] || false}
+                        onCheckedChange={(active) => 
+                          setAutoTradeStates(prev => ({ ...prev, [selectedIndex]: active }))
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div className="flex space-x-3">
-                  <a 
-                    href="/strategies"
-                    className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                  >
-                    <Code className="mr-2 h-4 w-4" />
-                    Strategy Lab
-                  </a>
-                  <Button variant="outline" className="flex items-center space-x-2">
-                    <BarChart3 className="h-4 w-4" />
-                    <span>Analytics</span>
-                  </Button>
+
+                <div className="bg-slate-50 p-4 rounded-lg">
+                  <p className="text-sm text-slate-700">
+                    {autoTradeStates[selectedIndex]
+                      ? "Auto trading is ON. Strategies will automatically execute trades based on signals."
+                      : "Auto trading is OFF. Strategies will show signals but won't execute trades automatically."
+                    }
+                  </p>
                 </div>
               </div>
             </CardContent>
           </Card>
+
+          {/* Manual Trading and Active Trades */}
+          <TradingPanel 
+            selectedIndex={selectedIndex}
+            selectedBroker={selectedBroker}
+            autoTradeActive={autoTradeStates[selectedIndex] || false}
+            onAutoTradeToggle={(active) => 
+              setAutoTradeStates(prev => ({ ...prev, [selectedIndex]: active }))
+            }
+          />
 
           {/* Trades Table */}
           <TradesTable />
