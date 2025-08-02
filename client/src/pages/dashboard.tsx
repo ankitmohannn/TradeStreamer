@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [selectedBroker, setSelectedBroker] = useState("dhan");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [signals, setSignals] = useState<any[]>([]);
+  const [autoTradeStates, setAutoTradeStates] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -196,6 +197,10 @@ export default function Dashboard() {
               <TradingPanel 
                 selectedIndex={selectedIndex}
                 selectedBroker={selectedBroker}
+                autoTradeActive={autoTradeStates[selectedIndex] || false}
+                onAutoTradeToggle={(active) => 
+                  setAutoTradeStates(prev => ({ ...prev, [selectedIndex]: active }))
+                }
               />
             </div>
           </div>
@@ -211,6 +216,7 @@ export default function Dashboard() {
         signals={signals}
         onSignalDismiss={(id) => setSignals(prev => prev.filter(s => s.id !== id))}
         selectedBroker={selectedBroker}
+        autoTradeActive={autoTradeStates[selectedIndex] || false}
       />
     </div>
   );

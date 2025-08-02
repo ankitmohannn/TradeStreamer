@@ -23,12 +23,14 @@ interface SignalNotificationProps {
   signals: Signal[];
   onSignalDismiss: (id: string) => void;
   selectedBroker: string;
+  autoTradeActive: boolean;
 }
 
 export default function SignalNotification({ 
   signals, 
   onSignalDismiss, 
-  selectedBroker 
+  selectedBroker,
+  autoTradeActive 
 }: SignalNotificationProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -133,27 +135,38 @@ export default function SignalNotification({
               </div>
             </div>
 
-            <div className="flex space-x-2 mt-4">
-              <Button
-                size="sm"
-                className={`flex-1 ${
-                  signal.side === 'BUY' 
-                    ? 'bg-green-600 hover:bg-green-700' 
-                    : 'bg-red-600 hover:bg-red-700'
-                }`}
-                onClick={() => handleExecuteSignal(signal)}
-                disabled={executeTradeMutation.isPending}
-              >
-                Execute {signal.side}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleDismissSignal(signal.id)}
-                className="flex-1"
-              >
-                Ignore
-              </Button>
+            <div className="space-y-2">
+              {!autoTradeActive && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                  <p className="text-xs text-yellow-800">
+                    <strong>Auto Trade OFF:</strong> Signal detected but auto-execution is disabled. 
+                    Use manual controls or enable Auto Trade to execute automatically.
+                  </p>
+                </div>
+              )}
+              
+              <div className="flex space-x-2">
+                <Button
+                  size="sm"
+                  className={`flex-1 ${
+                    signal.side === 'BUY' 
+                      ? 'bg-green-600 hover:bg-green-700' 
+                      : 'bg-red-600 hover:bg-red-700'
+                  }`}
+                  onClick={() => handleExecuteSignal(signal)}
+                  disabled={executeTradeMutation.isPending}
+                >
+                  {autoTradeActive ? 'Auto-Execute' : 'Manual Execute'} {signal.side}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleDismissSignal(signal.id)}
+                  className="flex-1"
+                >
+                  Ignore
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
