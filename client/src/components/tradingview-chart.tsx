@@ -21,9 +21,9 @@ export default function TradingViewChart({
       'NIFTY50': 'NSE:NIFTY',
       'BANKNIFTY': 'NSE:BANKNIFTY', 
       'SENSEX': 'BSE:SENSEX',
-      'GOLD': 'COMEX:GC1!',
+      'GOLD': 'XAUUSD',
       'BITCOIN': 'COINBASE:BTCUSD',
-      'CRUDEOIL': 'NYMEX:CL1!'
+      'CRUDEOIL': 'NYMEX:MCX!'
     };
     
     const mappedSymbol = mapping[symbol.toUpperCase()];
@@ -155,7 +155,6 @@ export default function TradingViewChart({
       height: "100%",
       fullscreen: true,
       toolbar_bg: "#f5f5f5",
-      enable_publishing: false,
       hideideas: true
     };
     
@@ -331,7 +330,7 @@ export default function TradingViewChart({
         /* Auto-adjusting height for fullscreen mode */
         .chart-container {
           height: auto !important;
-          min-height: 600px !important;
+          min-height: 750px !important;
         }
         
         /* TradingView fullscreen support */
