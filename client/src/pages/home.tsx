@@ -112,22 +112,22 @@ export default function Home() {
                 <Button asChild variant="outline" className="border-2 border-white bg-white/10 text-white hover:bg-white hover:text-green-600 font-medium">
                   <a href="/strategies">View Strategies</a>
                 </Button>
-                <Button 
-                  onClick={() => setIsAuthorized(!isAuthorized)}
-                  className={`flex flex-col items-center px-4 py-2 border-2 border-white font-medium transition-all duration-200 ${
-                    isAuthorized 
-                      ? 'bg-green-600 hover:bg-green-700 text-white' 
-                      : 'bg-red-600 hover:bg-red-700 text-white'
-                  }`}
-                >
-                  <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-3">
+                  <Button 
+                    onClick={() => setIsAuthorized(!isAuthorized)}
+                    className={`flex items-center space-x-2 px-4 py-2 border-2 border-white font-medium transition-all duration-200 ${
+                      isAuthorized 
+                        ? 'bg-green-600 hover:bg-green-700 text-white' 
+                        : 'bg-red-600 hover:bg-red-700 text-white'
+                    }`}
+                  >
                     <Terminal className="h-4 w-4" />
                     <span className="text-sm font-medium">Terminal</span>
-                  </div>
-                  <span className="text-xs opacity-90 mt-1">
+                  </Button>
+                  <span className="text-xs text-white opacity-90">
                     {isAuthorized ? 'authorized to trade' : 'unauthorised to trade'}
                   </span>
-                </Button>
+                </div>
               </div>
             </div>
           </div>
