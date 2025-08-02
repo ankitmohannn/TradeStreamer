@@ -41,16 +41,22 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
   });
 
   // Fetch live price data for current index
-  const { data: livePrice } = useQuery<LivePrice>({
+  const { data: livePrice, isLoading: priceLoading, error: priceError } = useQuery<LivePrice>({
     queryKey: ["/api/live-price", selectedIndex],
     queryFn: async () => {
+      console.log(`Fetching live price for: ${selectedIndex}`);
       const response = await fetch(`/api/live-price/${selectedIndex}`);
       if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
-      return response.json();
+      const data = await response.json();
+      console.log('Live price data received:', data);
+      return data;
     },
     refetchInterval: 5000, // Update every 5 seconds
     retry: 1,
   });
+
+  // Debug logging
+  console.log('Live price state:', { livePrice, priceLoading, priceError, selectedIndex });
 
   const toggleIndicator = (indicator: string) => {
     setActiveIndicators(prev => 
@@ -122,7 +128,7 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
                 {getIndexDisplayName(selectedIndex)}
               </h2>
               <div className="flex items-center space-x-2">
-                {livePrice ? (
+                {livePrice && !priceLoading ? (
                   <>
                     <span className={`text-2xl font-bold ${
                       livePrice.change >= 0 ? 'text-green-600' : 'text-red-600'
@@ -140,10 +146,17 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
                       {livePrice.change >= 0 ? '+' : ''}{livePrice.change.toFixed(2)} ({livePrice.changePercent >= 0 ? '+' : ''}{livePrice.changePercent.toFixed(2)}%)
                     </span>
                   </>
+                ) : priceError ? (
+                  <>
+                    <span className="text-2xl font-bold text-slate-400">---.--</span>
+                    <span className="text-sm bg-red-100 text-red-600 px-2 py-1 rounded-full">
+                      Error
+                    </span>
+                  </>
                 ) : (
                   <>
                     <span className="text-2xl font-bold text-slate-400">---.--</span>
-                    <span className="text-sm bg-slate-100 text-slate-600 px-2 py-1 rounded-full">
+                    <span className="text-sm bg-blue-100 text-blue-600 px-2 py-1 rounded-full">
                       Loading...
                     </span>
                   </>
