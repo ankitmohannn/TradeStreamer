@@ -80,11 +80,10 @@ export default function Home() {
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
         {/* Hero Section with Welcome Banner and Stats */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-          {/* Left Column - Welcome Banner and Strategies */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Welcome Banner - Responsive */}
-            <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 sm:h-72 lg:h-64 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-8">
+          {/* Welcome Banner - Spans full width to match 4 tiles */}
+          <div className="lg:col-span-4 mb-4">
+            <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 sm:h-72 lg:h-80 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
               {/* Background Pattern */}
               <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
               <div className="absolute inset-0 opacity-30">
@@ -107,94 +106,15 @@ export default function Home() {
                   <Button asChild className="bg-white text-green-600 hover:bg-green-50 font-medium">
                     <a href="/dashboard">Start Trading</a>
                   </Button>
-                  <Button asChild variant="outline" className="border-white text-white hover:bg-white/10">
+                  <Button asChild variant="outline" className="border-2 border-white bg-white/10 text-white hover:bg-white hover:text-green-600 font-medium">
                     <a href="/strategies">View Strategies</a>
                   </Button>
                 </div>
               </div>
             </div>
-
-            {/* Saved Strategies Section */}
-            <Card className="border-slate-200 shadow-sm">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                <CardTitle className="text-lg font-semibold flex items-center space-x-2">
-                  <Code className="h-5 w-5 text-blue-600" />
-                  <span>Saved Strategies</span>
-                </CardTitle>
-                <Button asChild size="sm" className="h-8">
-                  <a href="/strategies" className="flex items-center space-x-1">
-                    <Plus className="h-4 w-4" />
-                    <span>New</span>
-                  </a>
-                </Button>
-              </CardHeader>
-              <CardContent>
-                {strategies.length > 0 ? (
-                  <div className="space-y-3">
-                    {strategies.slice(0, 4).map((strategy) => (
-                      <div
-                        key={strategy.id}
-                        className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border hover:bg-slate-100 transition-colors"
-                      >
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center space-x-2">
-                              <h4 className="font-medium text-sm text-slate-900">{strategy.name}</h4>
-                              <Badge 
-                                variant={strategy.isActive ? "default" : "secondary"}
-                                className={strategy.isActive ? "bg-green-600" : "bg-slate-500"}
-                              >
-                                {strategy.isActive ? "Active" : "Inactive"}
-                              </Badge>
-                            </div>
-                          </div>
-                          <p className="text-xs text-slate-600 mt-1">
-                            {strategy.assignedIndex || "No index assigned"} • 
-                            {strategy.createdAt ? new Date(strategy.createdAt).toLocaleDateString() : ""}
-                          </p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-7 w-7 p-0"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleToggleStrategy(strategy.id, strategy.isActive || false);
-                            }}
-                            disabled={toggleStrategyMutation.isPending}
-                          >
-                            {strategy.isActive ? (
-                              <Pause className="h-3 w-3" />
-                            ) : (
-                              <Play className="h-3 w-3" />
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                    {strategies.length > 4 && (
-                      <div className="text-center pt-2">
-                        <Button asChild variant="outline" size="sm">
-                          <a href="/strategies">View All ({strategies.length})</a>
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <Code className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-                    <p className="text-sm text-slate-600 mb-3">No strategies created yet</p>
-                    <Button asChild size="sm">
-                      <a href="/strategies">Create Your First Strategy</a>
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
           </div>
 
-          {/* Stats Section - Vertical Layout */}
+          {/* Stats Section - 4 Tiles Layout */}
           <div className="space-y-4">
             <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-6">
