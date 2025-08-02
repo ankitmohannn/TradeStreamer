@@ -5,7 +5,6 @@ import { useToast } from "@/hooks/use-toast";
 import Sidebar from "@/components/sidebar";
 import ChartArea from "@/components/chart-area";
 import TradingPanel from "@/components/trading-panel";
-import TradesTable from "@/components/trades-table";
 import SignalNotification from "@/components/signal-notification";
 import Header from "@/components/header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -223,8 +222,6 @@ export default function Dashboard() {
             }
           />
 
-          {/* Trades Table */}
-          <TradesTable />
         </main>
       </div>
 

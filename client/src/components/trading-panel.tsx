@@ -121,11 +121,17 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
 
   const currentPosition = positions.find((p) => p.symbol === selectedIndex && p.isActive);
   
-  // Filter only manual trades by source and status
-  const manualTrades = trades.filter(trade => 
+  // Filter active manual trades by source and status
+  const activeManualTrades = trades.filter(trade => 
     trade.symbol.includes(selectedIndex) && 
     (trade.status === 'EXECUTED' || trade.status === 'OPEN') &&
     trade.source === 'MANUAL'
+  );
+
+  // Filter active algo trades by source and status
+  const activeAlgoTrades = trades.filter(trade => 
+    (trade.status === 'EXECUTED' || trade.status === 'OPEN') &&
+    (trade.source === 'WEBHOOK' || trade.source === 'STRATEGY')
   );
 
   return (
@@ -162,13 +168,13 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-medium text-slate-700">Active Manual Trades</span>
               <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                {manualTrades.length} active
+                {activeManualTrades.length} active
               </span>
             </div>
             
-            {manualTrades.length > 0 ? (
+            {activeManualTrades.length > 0 ? (
               <div className="space-y-2 max-h-40 overflow-y-auto">
-                {manualTrades.map((trade) => (
+                {activeManualTrades.map((trade) => (
                   <div key={trade.id} className="flex items-center justify-between p-2 bg-blue-50 rounded border">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2">
@@ -208,15 +214,15 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-slate-900">Algo Trades</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Active Algo Trades</h3>
             <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
-              Recent Strategy Trades
+              {activeAlgoTrades.length} active
             </span>
           </div>
           
-          {trades.filter(trade => trade.source === 'WEBHOOK' || trade.source === 'STRATEGY').length > 0 ? (
+          {activeAlgoTrades.length > 0 ? (
             <div className="space-y-2 max-h-80 overflow-y-auto">
-              {trades.filter(trade => trade.source === 'WEBHOOK' || trade.source === 'STRATEGY').slice(0, 8).map((trade) => (
+              {activeAlgoTrades.map((trade) => (
                 <div key={trade.id} className="flex items-center justify-between p-3 bg-purple-50 rounded-lg border">
                   <div className="flex-1">
                     <div className="flex items-center space-x-2">
@@ -237,21 +243,23 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
                       )}
                     </div>
                   </div>
-                  <div className={`text-xs px-2 py-1 rounded ${
-                    trade.status === 'EXECUTED' ? 'bg-green-100 text-green-800' :
-                    trade.status === 'CLOSED' ? 'bg-blue-100 text-blue-800' :
-                    'bg-yellow-100 text-yellow-800'
-                  }`}>
-                    {trade.status}
-                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => exitTradeMutation.mutate(trade.id)}
+                    disabled={exitTradeMutation.isPending}
+                    className="h-8 w-8 p-0 hover:bg-red-50 hover:border-red-200"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
                 </div>
               ))}
             </div>
           ) : (
             <div className="text-center text-slate-500 py-8 text-sm">
-              <div className="mb-2">No algo trades yet</div>
+              <div className="mb-2">No active algo trades</div>
               <div className="text-xs text-slate-400">
-                Strategy and webhook trades will appear here
+                Active strategy and webhook trades will appear here
               </div>
             </div>
           )}
