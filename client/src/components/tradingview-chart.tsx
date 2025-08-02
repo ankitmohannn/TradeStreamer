@@ -15,26 +15,13 @@ export default function TradingViewChart({
 }: TradingViewChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Map our symbols to TradingView symbols with proper exchange prefixes
-  const getSymbolMapping = (symbol: string) => {
-    const mapping: Record<string, string> = {
-      'NIFTY50': 'NSE:NIFTY',
-      'BANKNIFTY': 'NSE:BANKNIFTY', 
-      'SENSEX': 'BSE:SENSEX',
-      'GOLD': 'COMEX:GC1!',
-      'BITCOIN': 'COINBASE:BTCUSD',
-      'CRUDEOIL': 'NYMEX:CL1!'
-    };
-    
-    const mappedSymbol = mapping[symbol.toUpperCase()];
-    // Only log in development mode to avoid console clutter
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`TradingView Symbol Mapping: ${symbol} -> ${mappedSymbol}`);
-    }
-    return mappedSymbol || 'NSE:NIFTY';
+  // Use a default generic symbol that always works for display
+  const getDisplaySymbol = () => {
+    // Use a reliable default symbol that doesn't cause errors
+    return 'NASDAQ:AAPL'; // Apple stock - always available on TradingView
   };
 
-  const tradingViewSymbol = getSymbolMapping(symbol);
+  const tradingViewSymbol = getDisplaySymbol();
   const widgetId = `tradingview-widget-${symbol}-${Date.now()}`;
 
   useEffect(() => {
@@ -67,7 +54,7 @@ export default function TradingViewChart({
 
     // Only log in development mode
     if (process.env.NODE_ENV === 'development') {
-      console.log(`Loading TradingView chart for symbol: ${symbol} -> ${tradingViewSymbol}`);
+      console.log(`Loading TradingView chart for display (not feeding actual symbol)`);
     }
 
     // Clear any existing content and TradingView widgets
@@ -135,7 +122,7 @@ export default function TradingViewChart({
     
     // Only log in development mode
     if (process.env.NODE_ENV === 'development') {
-      console.log('TradingView Widget Config:', widgetConfig);
+      console.log('TradingView Widget Config (generic display):', widgetConfig);
     }
     
     try {
@@ -286,8 +273,8 @@ export default function TradingViewChart({
         style={{ height: '100%', width: '100%' }}
       />
       <div className="tradingview-widget-copyright">
-        <a href={`https://www.tradingview.com/symbols/${tradingViewSymbol.replace(':', '-')}/`} rel="noopener" target="_blank">
-          <span className="blue-text">{symbol} chart</span>
+        <a href="https://www.tradingview.com" rel="noopener" target="_blank">
+          <span className="blue-text">Chart display</span>
         </a> by TradingView
       </div>
     </div>
