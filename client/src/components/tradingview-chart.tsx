@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface TradingViewChartProps {
   symbol: string;
@@ -22,6 +22,9 @@ export default function TradingViewChart({
   width = 980
 }: TradingViewChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const widgetRef = useRef<any>(null);
+  const [containerId] = useState(() => `tradingview_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
+  const [isScriptLoaded, setIsScriptLoaded] = useState(false);
 
   // Map our symbols to TradingView symbols
   const getSymbolMapping = (symbol: string) => {
@@ -36,33 +39,63 @@ export default function TradingViewChart({
     return mapping[symbol] || 'NSE:NIFTY';
   };
 
+  // Load TradingView script once
   useEffect(() => {
-    // Load TradingView script if not already loaded
     const loadTradingViewScript = () => {
       return new Promise<void>((resolve, reject) => {
         if (window.TradingView) {
+          setIsScriptLoaded(true);
+          resolve();
+          return;
+        }
+
+        const existingScript = document.querySelector('script[src="https://s3.tradingview.com/tv.js"]');
+        if (existingScript) {
+          setIsScriptLoaded(true);
           resolve();
           return;
         }
 
         const script = document.createElement('script');
         script.src = 'https://s3.tradingview.com/tv.js';
-        script.onload = () => resolve();
+        script.onload = () => {
+          setIsScriptLoaded(true);
+          resolve();
+        };
         script.onerror = () => reject(new Error('Failed to load TradingView script'));
         document.head.appendChild(script);
       });
     };
 
-    const initializeChart = async () => {
+    loadTradingViewScript().catch(console.error);
+  }, []);
+
+  // Create/update chart when script is loaded or props change
+  useEffect(() => {
+    if (!isScriptLoaded || !window.TradingView || !containerRef.current) {
+      return;
+    }
+
+    // Cleanup previous widget
+    if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
       try {
-        await loadTradingViewScript();
-        
+        widgetRef.current.remove();
+      } catch (error) {
+        console.warn('Error removing TradingView widget:', error);
+      }
+    }
+
+    // Clear container
+    if (containerRef.current) {
+      containerRef.current.innerHTML = '';
+    }
+
+    // Create new widget with delay to prevent conflicts
+    const timer = setTimeout(() => {
+      try {
         if (containerRef.current && window.TradingView) {
-          // Clear previous chart
-          containerRef.current.innerHTML = '';
-          
-          new window.TradingView.widget({
-            container_id: containerRef.current.id,
+          widgetRef.current = new window.TradingView.widget({
+            container_id: containerId,
             width: width,
             height: height,
             symbol: getSymbolMapping(symbol),
@@ -98,18 +131,44 @@ export default function TradingViewChart({
           });
         }
       } catch (error) {
-        console.error('Error loading TradingView chart:', error);
+        console.error('Error creating TradingView widget:', error);
+      }
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isScriptLoaded, symbol, interval, theme, height, width, containerId]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
+        try {
+          widgetRef.current.remove();
+        } catch (error) {
+          console.warn('Error cleaning up TradingView widget:', error);
+        }
       }
     };
-
-    initializeChart();
-  }, [symbol, interval, theme, height, width]);
+  }, []);
 
   return (
-    <div 
-      ref={containerRef}
-      id={`tradingview_${Math.random().toString(36).substr(2, 9)}`}
-      className="w-full"
-    />
+    <div className="w-full">
+      {!isScriptLoaded && (
+        <div className="flex items-center justify-center h-96 bg-slate-50 rounded-lg">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p className="text-sm text-slate-600">Loading TradingView chart...</p>
+          </div>
+        </div>
+      )}
+      <div 
+        ref={containerRef}
+        id={containerId}
+        className={`w-full ${!isScriptLoaded ? 'hidden' : ''}`}
+        style={{ minHeight: height }}
+      />
+    </div>
   );
 }
