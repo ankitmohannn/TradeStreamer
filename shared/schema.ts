@@ -62,13 +62,21 @@ export const trades = pgTable("trades", {
   takeProfit: decimal("take_profit", { precision: 10, scale: 2 }),
   stopLoss: decimal("stop_loss", { precision: 10, scale: 2 }),
   pnl: decimal("pnl", { precision: 10, scale: 2 }),
-  status: varchar("status").notNull().default("OPEN"), // OPEN, CLOSED, EXECUTED
+  status: varchar("status").notNull().default("OPEN"), // OPEN, CLOSED, EXECUTED, PENDING
   broker: varchar("broker").notNull(), // dhan, groww
   source: varchar("source").default("MANUAL"), // MANUAL, WEBHOOK, STRATEGY
   strategyId: varchar("strategy_id").references(() => pineScripts.id),
+  signalType: varchar("signal_type"), // BUY, SELL, ENTRY, EXIT
+  executionStatus: varchar("execution_status").default("PENDING"), // PENDING, EXECUTED, FAILED
+  webhookPayload: jsonb("webhook_payload"), // Store original webhook data
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_trades_user_id").on(table.userId),
+  index("idx_trades_symbol").on(table.symbol),
+  index("idx_trades_created_at").on(table.createdAt),
+  index("idx_trades_user_symbol").on(table.userId, table.symbol),
+]);
 
 // Trading positions table
 export const positions = pgTable("positions", {

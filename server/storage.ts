@@ -13,7 +13,7 @@ import {
   type InsertPosition,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -28,15 +28,30 @@ export interface IStorage {
   deletePineScript(id: string, userId: string): Promise<boolean>;
   
   // Trade operations
-  getTradesByUser(userId: string): Promise<Trade[]>;
+  getTradesByUser(userId: string, options?: { limit?: number; offset?: number; symbol?: string; source?: string; dateFrom?: Date; dateTo?: string }): Promise<Trade[]>;
+  getTradesCountByUser(userId: string, filters?: { symbol?: string; source?: string; dateFrom?: Date; dateTo?: string }): Promise<number>;
   createTrade(trade: InsertTrade): Promise<Trade>;
   updateTrade(id: string, userId: string, updates: Partial<InsertTrade>): Promise<Trade | undefined>;
+  
+  // Portfolio and analytics operations
+  getPortfolioStats(userId: string): Promise<{
+    totalValue: number;
+    totalPnL: number;
+    todaysPnL: number;
+    winRate: number;
+    totalTrades: number;
+    activeTrades: number;
+    activeStrategies: number;
+  }>;
   
   // Position operations
   getPositionsByUser(userId: string): Promise<Position[]>;
   getActivePositionsByUser(userId: string): Promise<Position[]>;
   createPosition(position: InsertPosition): Promise<Position>;
   updatePosition(id: string, userId: string, updates: Partial<InsertPosition>): Promise<Position | undefined>;
+  
+  // Signal deduplication
+  findDuplicateSignal(userId: string, strategyId: string, symbol: string, signalType: string, timestamp: Date, windowMinutes?: number): Promise<Trade | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -103,12 +118,55 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Trade operations
-  async getTradesByUser(userId: string): Promise<Trade[]> {
-    return await db
-      .select()
-      .from(trades)
-      .where(eq(trades.userId, userId))
-      .orderBy(desc(trades.createdAt));
+  async getTradesByUser(userId: string, options: { limit?: number; offset?: number; symbol?: string; source?: string; dateFrom?: Date; dateTo?: string } = {}): Promise<Trade[]> {
+    const conditions = [eq(trades.userId, userId)];
+    
+    // Apply filters
+    if (options.symbol) {
+      conditions.push(eq(trades.symbol, options.symbol));
+    }
+    if (options.source) {
+      conditions.push(eq(trades.source, options.source));
+    }
+    if (options.dateFrom) {
+      conditions.push(sql`${trades.createdAt} >= ${options.dateFrom}`);
+    }
+    if (options.dateTo) {
+      conditions.push(sql`${trades.createdAt} <= ${options.dateTo}`);
+    }
+    
+    let baseQuery = db.select().from(trades).where(and(...conditions)).orderBy(desc(trades.createdAt));
+    
+    // Apply pagination using any to bypass type issues
+    if (options.limit) {
+      baseQuery = (baseQuery as any).limit(options.limit);
+    }
+    if (options.offset) {
+      baseQuery = (baseQuery as any).offset(options.offset);
+    }
+    
+    return await baseQuery;
+  }
+  
+  async getTradesCountByUser(userId: string, filters: { symbol?: string; source?: string; dateFrom?: Date; dateTo?: string } = {}): Promise<number> {
+    const conditions = [eq(trades.userId, userId)];
+    
+    if (filters.symbol) {
+      conditions.push(eq(trades.symbol, filters.symbol));
+    }
+    if (filters.source) {
+      conditions.push(eq(trades.source, filters.source));
+    }
+    if (filters.dateFrom) {
+      conditions.push(sql`${trades.createdAt} >= ${filters.dateFrom}`);
+    }
+    if (filters.dateTo) {
+      conditions.push(sql`${trades.createdAt} <= ${filters.dateTo}`);
+    }
+    
+    const query = db.select({ count: sql<number>`count(*)` }).from(trades).where(and(...conditions));
+    const result = await query;
+    return result[0]?.count || 0;
   }
 
   async createTrade(trade: InsertTrade): Promise<Trade> {
@@ -160,6 +218,99 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(positions.id, id), eq(positions.userId, userId)))
       .returning();
     return updated;
+  }
+  
+  // Portfolio and analytics operations
+  async getPortfolioStats(userId: string): Promise<{
+    totalValue: number;
+    totalPnL: number;
+    todaysPnL: number;
+    winRate: number;
+    totalTrades: number;
+    activeTrades: number;
+    activeStrategies: number;
+  }> {
+    // Get all trades for the user
+    const allTrades = await db
+      .select()
+      .from(trades)
+      .where(eq(trades.userId, userId));
+    
+    // Get active positions
+    const activePositions = await db
+      .select()
+      .from(positions)
+      .where(and(eq(positions.userId, userId), eq(positions.isActive, true)));
+    
+    // Get active strategies
+    const activeStrategiesCount = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(pineScripts)
+      .where(and(eq(pineScripts.userId, userId), eq(pineScripts.isActive, true)));
+    
+    // Calculate total P&L
+    const totalPnL = allTrades.reduce((sum, trade) => {
+      if (trade.pnl) {
+        return sum + parseFloat(trade.pnl);
+      }
+      return sum;
+    }, 0);
+    
+    // Calculate today's P&L
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todaysPnL = allTrades
+      .filter(trade => trade.createdAt && new Date(trade.createdAt) >= today)
+      .reduce((sum, trade) => {
+        if (trade.pnl) {
+          return sum + parseFloat(trade.pnl);
+        }
+        return sum;
+      }, 0);
+    
+    // Calculate win rate
+    const closedTrades = allTrades.filter(trade => trade.status === 'CLOSED' && trade.pnl);
+    const winningTrades = closedTrades.filter(trade => parseFloat(trade.pnl!) > 0);
+    const winRate = closedTrades.length > 0 ? (winningTrades.length / closedTrades.length) * 100 : 0;
+    
+    // Calculate total portfolio value (simplified - in real implementation would include current positions value)
+    const totalValue = activePositions.reduce((sum, position) => {
+      const positionValue = parseFloat(position.avgPrice) * position.quantity;
+      return sum + positionValue;
+    }, 250000); // Starting with base amount
+    
+    return {
+      totalValue: Math.round(totalValue),
+      totalPnL: Math.round(totalPnL * 100) / 100,
+      todaysPnL: Math.round(todaysPnL * 100) / 100,
+      winRate: Math.round(winRate * 10) / 10,
+      totalTrades: allTrades.length,
+      activeTrades: allTrades.filter(trade => trade.status === 'OPEN' || trade.status === 'PENDING').length,
+      activeStrategies: activeStrategiesCount[0]?.count || 0
+    };
+  }
+  
+  // Signal deduplication
+  async findDuplicateSignal(userId: string, strategyId: string, symbol: string, signalType: string, timestamp: Date, windowMinutes: number = 5): Promise<Trade | undefined> {
+    const windowStart = new Date(timestamp.getTime() - windowMinutes * 60000);
+    const windowEnd = new Date(timestamp.getTime() + windowMinutes * 60000);
+    
+    const [duplicate] = await db
+      .select()
+      .from(trades)
+      .where(
+        and(
+          eq(trades.userId, userId),
+          eq(trades.strategyId, strategyId),
+          eq(trades.symbol, symbol),
+          eq(trades.signalType, signalType),
+          sql`${trades.createdAt} >= ${windowStart}`,
+          sql`${trades.createdAt} <= ${windowEnd}`
+        )
+      )
+      .limit(1);
+    
+    return duplicate;
   }
 }
 

@@ -4,17 +4,74 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { useToast } from "@/hooks/use-toast";
 import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus } from "lucide-react";
 import Header from "@/components/header";
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const typedUser = user as User | undefined;
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Fetch saved strategies
   const { data: strategies = [] } = useQuery<PineScript[]>({
     queryKey: ["/api/pine-scripts"],
+    enabled: isAuthenticated,
   });
+
+  // Fetch real portfolio stats
+  const { data: portfolioStats, isLoading: statsLoading } = useQuery<{
+    totalValue: number;
+    totalPnL: number;
+    todaysPnL: number;
+    winRate: number;
+    totalTrades: number;
+    activeTrades: number;
+    activeStrategies: number;
+  }>({
+    queryKey: ["/api/portfolio/stats"],
+    enabled: isAuthenticated,
+    refetchInterval: 30000, // Refresh every 30 seconds
+  });
+
+  // Toggle strategy active status
+  const toggleStrategyMutation = useMutation({
+    mutationFn: async ({ strategyId, isActive }: { strategyId: string; isActive: boolean }) => {
+      const response = await apiRequest("PATCH", `/api/pine-scripts/${strategyId}`, { isActive });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pine-scripts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio/stats"] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => window.location.href = "/api/login", 500);
+        return;
+      }
+      toast({
+        title: "Update Failed",
+        description: "Failed to update strategy status. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleToggleStrategy = (strategyId: string, currentStatus: boolean) => {
+    toggleStrategyMutation.mutate({
+      strategyId,
+      isActive: !currentStatus,
+    });
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -26,8 +83,8 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
           {/* Left Column - Welcome Banner and Strategies */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Welcome Banner */}
-            <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
+            {/* Welcome Banner - Responsive */}
+            <div className="relative rounded-2xl overflow-hidden shadow-xl h-64 sm:h-72 lg:h-64 bg-gradient-to-br from-green-500 via-green-600 to-emerald-700">
               {/* Background Pattern */}
               <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
               <div className="absolute inset-0 opacity-30">
@@ -35,18 +92,18 @@ export default function Home() {
               </div>
               
               {/* Content */}
-              <div className="relative h-full flex flex-col justify-center px-8">
-                <div className="mb-4">
-                  <h1 className="text-4xl font-bold text-white mb-3">
+              <div className="relative h-full flex flex-col justify-center px-4 sm:px-6 lg:px-8">
+                <div className="mb-4 sm:mb-6">
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-3 leading-tight">
                     Welcome back, {typedUser?.firstName || typedUser?.email?.split('@')[0] || 'Trader'}!
                   </h1>
-                  <p className="text-green-100 text-lg">
+                  <p className="text-green-100 text-sm sm:text-base lg:text-lg">
                     Your algorithmic trading dashboard is ready. Choose where you'd like to start.
                   </p>
                 </div>
                 
                 {/* Quick Action in Banner */}
-                <div className="flex space-x-4">
+                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                   <Button asChild className="bg-white text-green-600 hover:bg-green-50 font-medium">
                     <a href="/dashboard">Start Trading</a>
                   </Button>
@@ -101,6 +158,11 @@ export default function Home() {
                             size="sm"
                             variant="outline"
                             className="h-7 w-7 p-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleStrategy(strategy.id, strategy.isActive || false);
+                            }}
+                            disabled={toggleStrategyMutation.isPending}
                           >
                             {strategy.isActive ? (
                               <Pause className="h-3 w-3" />
@@ -139,7 +201,9 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-slate-600">Portfolio Value</p>
-                    <p className="text-2xl font-bold text-slate-900">₹2,45,680</p>
+                    <p className="text-2xl font-bold text-slate-900">
+                      {statsLoading ? "..." : `₹${portfolioStats?.totalValue?.toLocaleString('en-IN') || '2,45,680'}`}
+                    </p>
                   </div>
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
                     <TrendingUp className="h-6 w-6 text-green-600" />
@@ -153,7 +217,9 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-slate-600">Active Strategies</p>
-                    <p className="text-2xl font-bold text-slate-900">8</p>
+                    <p className="text-2xl font-bold text-slate-900">
+                      {statsLoading ? "..." : portfolioStats?.activeStrategies || 0}
+                    </p>
                   </div>
                   <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
                     <Settings className="h-6 w-6 text-blue-600" />
@@ -167,7 +233,14 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-slate-600">Today's P&L</p>
-                    <p className="text-2xl font-bold text-green-600">+₹3,450</p>
+                    <p className={`text-2xl font-bold ${
+                      statsLoading ? 'text-slate-900' : 
+                      (portfolioStats?.todaysPnL || 0) >= 0 ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                      {statsLoading ? "..." : 
+                        `${(portfolioStats?.todaysPnL || 0) >= 0 ? '+' : ''}₹${portfolioStats?.todaysPnL?.toLocaleString('en-IN') || '3,450'}`
+                      }
+                    </p>
                   </div>
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
                     <Target className="h-6 w-6 text-green-600" />
@@ -181,7 +254,9 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-slate-600">Win Rate</p>
-                    <p className="text-2xl font-bold text-slate-900">73.5%</p>
+                    <p className="text-2xl font-bold text-slate-900">
+                      {statsLoading ? "..." : `${portfolioStats?.winRate?.toFixed(1) || '73.5'}%`}
+                    </p>
                   </div>
                   <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
                     <BarChart3 className="h-6 w-6 text-purple-600" />

@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { validateBrokerConfig, formatValidationErrors, type BrokerConfig as BrokerValidationConfig } from "@/lib/broker-validation";
 import Header from "@/components/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -139,35 +140,45 @@ export default function BrokerIntegration() {
   };
 
   const handleSave = () => {
-    if (!formData.apiKey || !formData.clientId) {
+    const configData = {
+      broker: selectedBroker,
+      ...formData,
+    };
+
+    const validation = validateBrokerConfig(configData);
+    
+    if (!validation.success) {
+      const errorMessages = formatValidationErrors(validation.errors!);
       toast({
-        title: "Missing Required Fields",
-        description: "Please fill in all required fields",
+        title: "Validation Failed",
+        description: errorMessages.join(", "),
         variant: "destructive",
       });
       return;
     }
 
-    saveBrokerMutation.mutate({
-      broker: selectedBroker,
-      ...formData,
-    });
+    saveBrokerMutation.mutate(validation.data as any);
   };
 
   const handleTestConnection = () => {
-    if (!formData.apiKey || !formData.clientId) {
+    const configData = {
+      broker: selectedBroker,
+      ...formData,
+    };
+
+    const validation = validateBrokerConfig(configData);
+    
+    if (!validation.success) {
+      const errorMessages = formatValidationErrors(validation.errors!);
       toast({
-        title: "Missing Required Fields",
-        description: "Please fill in all required fields to test connection",
+        title: "Validation Failed",
+        description: errorMessages.join(", "),
         variant: "destructive",
       });
       return;
     }
 
-    testConnectionMutation.mutate({
-      broker: selectedBroker,
-      ...formData,
-    });
+    testConnectionMutation.mutate(validation.data as any);
   };
 
   const brokerOptions = [

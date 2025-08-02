@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertPineScriptSchema, insertTradeSchema, insertPositionSchema } from "@shared/schema";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -122,12 +123,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Trade routes
+  // Trade routes with filtering and pagination
   app.get('/api/trades', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const trades = await storage.getTradesByUser(userId);
-      res.json(trades);
+      const { limit, offset, symbol, source, dateFrom, dateTo } = req.query;
+      
+      const options: any = {};
+      if (limit) options.limit = parseInt(limit);
+      if (offset) options.offset = parseInt(offset);
+      if (symbol) options.symbol = symbol;
+      if (source) options.source = source;
+      if (dateFrom) options.dateFrom = new Date(dateFrom);
+      if (dateTo) options.dateTo = new Date(dateTo);
+      
+      const trades = await storage.getTradesByUser(userId, options);
+      const totalCount = await storage.getTradesCountByUser(userId, options);
+      
+      res.json({ trades, totalCount });
     } catch (error) {
       console.error("Error fetching trades:", error);
       res.status(500).json({ message: "Failed to fetch trades" });
@@ -177,65 +190,120 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Webhook endpoint for trading signals
-  app.post('/api/webhook', isAuthenticated, async (req: any, res) => {
+  // Enhanced webhook endpoint with deduplication and logging
+  app.post('/api/webhook', async (req: any, res) => {
     try {
-      // Supported trading symbols as per integration guide
-      const supportedSymbols = [
-        // Forex Pairs
-        'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
-        'EURJPY', 'EURGBP', 'GBPJPY', 'AUDCAD', 'CADJPY',
-        // Cryptocurrencies
-        'BTCUSD', 'ETHUSD', 'ADAUSD', 'SOLUSD', 'DOTUSD', 'LINKUSD', 'LTCUSD',
-        // Commodities
-        'XAUUSD', 'XAGUSD', 'USOIL', 'UKOIL',
-        // Indian Stocks
-        'RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ITC', 'SBIN', 'HINDUNILVR', 'BHARTIARTL',
-        // Indian Indices
-        'NIFTY50', 'BANKNIFTY', 'SENSEX', 'GOLD', 'BITCOIN', 'CRUDEOIL'
-      ];
-
-      // Validate webhook payload according to integration guide
+      // Log all incoming payloads in development
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Incoming webhook payload:', JSON.stringify(req.body, null, 2));
+        console.log('Headers:', req.headers);
+      }
+      
+      // Enhanced webhook schema
       const webhookSchema = z.object({
-        symbol: z.string().refine((val) => supportedSymbols.includes(val), {
-          message: `Unsupported symbol. Supported symbols: ${supportedSymbols.join(', ')}`
-        }),
+        symbol: z.string().min(1),
         side: z.enum(['BUY', 'SELL']),
-        lotSize: z.number().positive(),
+        action: z.enum(['BUY', 'SELL', 'ENTRY', 'EXIT']).optional(),
+        quantity: z.number().positive().optional(),
+        lotSize: z.number().positive().optional(),
         entryPrice: z.number().positive(),
-        takeProfit: z.number().positive(),
-        stopLoss: z.number().positive(),
+        takeProfit: z.number().positive().optional(),
+        stopLoss: z.number().positive().optional(),
+        strategyId: z.string().optional(),
+        userId: z.string().optional(),
+        timestamp: z.string().optional(),
+        // Pine Script webhook format
+        signal: z.string().optional(),
+        price: z.number().optional(),
+        time: z.number().optional(),
       });
 
       const validatedData = webhookSchema.parse(req.body);
-      const userId = req.user.claims.sub;
       
-      console.log("Received webhook signal:", validatedData);
+      // Extract user ID from webhook or fallback to authenticated user
+      let userId = validatedData.userId;
+      if (!userId && req.user?.claims?.sub) {
+        userId = req.user.claims.sub;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ error: 'User ID required in webhook payload or authentication needed' });
+      }
+      
+      // Normalize price values to 2 decimal places
+      const entryPrice = Number(validatedData.entryPrice.toFixed(2));
+      const takeProfit = validatedData.takeProfit ? Number(validatedData.takeProfit.toFixed(2)) : undefined;
+      const stopLoss = validatedData.stopLoss ? Number(validatedData.stopLoss.toFixed(2)) : undefined;
+      
+      // Determine signal type and action
+      const signalType = validatedData.action || validatedData.side;
+      const quantity = validatedData.quantity || validatedData.lotSize || 1;
+      
+      // Check for duplicate signals if strategy ID is provided
+      if (validatedData.strategyId) {
+        const timestamp = validatedData.timestamp ? new Date(validatedData.timestamp) : new Date();
+        const duplicate = await storage.findDuplicateSignal(
+          userId,
+          validatedData.strategyId,
+          validatedData.symbol,
+          signalType,
+          timestamp,
+          5 // 5-minute window
+        );
+        
+        if (duplicate) {
+          console.log('Duplicate signal detected, ignoring:', {
+            symbol: validatedData.symbol,
+            signalType,
+            timestamp,
+            duplicateTradeId: duplicate.id
+          });
+          return res.json({ 
+            message: "Duplicate signal ignored", 
+            reason: "Similar signal already processed within time window",
+            duplicateTradeId: duplicate.id
+          });
+        }
+      }
       
       // Create trade from webhook signal
       const trade = await storage.createTrade({
         symbol: validatedData.symbol,
         side: validatedData.side,
-        quantity: Math.round(validatedData.lotSize), // Convert lotSize to quantity
-        entryPrice: validatedData.entryPrice.toString(),
-        takeProfit: validatedData.takeProfit.toString(),
-        stopLoss: validatedData.stopLoss.toString(),
+        quantity: Math.round(quantity),
+        entryPrice: entryPrice.toString(),
+        takeProfit: takeProfit?.toString(),
+        stopLoss: stopLoss?.toString(),
         userId,
         broker: 'dhan', // Default broker
         status: 'PENDING',
-        source: 'WEBHOOK'
+        source: 'WEBHOOK',
+        strategyId: validatedData.strategyId,
+        signalType,
+        executionStatus: 'PENDING',
+        webhookPayload: req.body
+      });
+      
+      // Log successful webhook processing
+      console.log('Webhook processed successfully:', {
+        tradeId: trade.id,
+        symbol: trade.symbol,
+        side: trade.side,
+        signalType,
+        userId
       });
       
       res.json({ 
-        message: "Webhook received successfully", 
+        message: "Webhook received and processed successfully", 
         trade: {
           id: trade.id,
           symbol: trade.symbol,
           side: trade.side,
-          lotSize: validatedData.lotSize,
-          entryPrice: validatedData.entryPrice,
-          takeProfit: validatedData.takeProfit,
-          stopLoss: validatedData.stopLoss,
+          quantity: trade.quantity,
+          entryPrice,
+          takeProfit,
+          stopLoss,
+          signalType,
           status: trade.status,
           source: trade.source,
           createdAt: trade.createdAt
@@ -243,10 +311,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error processing webhook:", error);
+      
+      // Log error details in development
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Webhook error details:', {
+          error: error instanceof Error ? error.message : 'Unknown error',
+          stack: error instanceof Error ? error.stack : undefined,
+          payload: req.body
+        });
+      }
+      
       if (error instanceof z.ZodError) {
         res.status(400).json({ 
-          error: "Validation failed", 
-          details: error.errors.map(e => e.message).join(', ')
+          error: "Webhook validation failed", 
+          details: error.errors,
+          receivedPayload: req.body
         });
       } else {
         res.status(500).json({ 
@@ -286,6 +365,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: "Failed to create position" });
       }
+    }
+  });
+  
+  // Portfolio stats endpoint
+  app.get('/api/portfolio/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stats = await storage.getPortfolioStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching portfolio stats:", error);
+      res.status(500).json({ message: "Failed to fetch portfolio stats" });
     }
   });
 

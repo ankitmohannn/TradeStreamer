@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import MonacoPineEditor from "@/components/monaco-pine-editor";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -294,7 +294,6 @@ export default function Strategies() {
                     symbol={selectedIndex} 
                     interval={timeframe}
                     height={500}
-                    width={800}
                   />
                 </div>
                 <div className="flex space-x-2">
@@ -371,13 +370,21 @@ export default function Strategies() {
                   </div>
 
                   <div>
-                    <Label htmlFor="codeEditor">Pine Script Code</Label>
-                    <Textarea
-                      id="codeEditor"
+                    <MonacoPineEditor
                       value={strategyCode}
-                      onChange={(e) => setStrategyCode(e.target.value)}
-                      className="h-96 font-mono text-sm"
-                      placeholder="Enter your Pine Script code here..."
+                      onChange={setStrategyCode}
+                      height={400}
+                      strategyName={strategyName}
+                      timeframe={timeframe}
+                      broker={broker}
+                      onSave={handleSaveStrategy}
+                      onRun={() => {
+                        // Placeholder for backtest functionality
+                        toast({
+                          title: "Backtest Started",
+                          description: "Running backtest for " + strategyName,
+                        });
+                      }}
                     />
                   </div>
 
