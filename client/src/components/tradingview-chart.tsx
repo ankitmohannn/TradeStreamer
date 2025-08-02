@@ -268,7 +268,7 @@ export default function TradingViewChart({
   }, [symbol, interval, theme, tradingViewSymbol, widgetId]);
 
   return (
-    <div className="tradingview-widget-container" style={{ minHeight: `${height}px`, height: 'auto', width: '100%' }}>
+    <div className="tradingview-widget-container" style={{ height: `${height}px`, width: '100%' }}>
       <style>{`
         /* Hide all TradingView notification dialogs and popups */
         .tv-dialog,
@@ -327,10 +327,16 @@ export default function TradingViewChart({
           transition: opacity 0.1s ease-in-out !important;
         }
         
-        /* Auto-adjusting height for fullscreen mode */
+        /* Fixed height in normal mode, auto only in fullscreen */
         .chart-container {
+          height: 600px !important;
+        }
+        
+        /* Auto-adjusting height only during fullscreen mode */
+        .chart-container:has(.tv-fullscreen-container),
+        .chart-container.fullscreen-active {
           height: auto !important;
-          min-height: 750px !important;
+          min-height: 100vh !important;
         }
         
         /* TradingView fullscreen support */
@@ -345,15 +351,20 @@ export default function TradingViewChart({
           background: white !important;
         }
         
-        /* Responsive chart container */
+        /* Fixed dimensions in normal mode */
         .tradingview-widget-container {
-          height: auto !important;
-          min-height: inherit !important;
+          height: 600px !important;
         }
         
         .tradingview-widget-container__widget {
-          height: auto !important;
-          min-height: inherit !important;
+          height: 600px !important;
+        }
+        
+        /* Auto dimensions only during fullscreen */
+        .tv-fullscreen-container .tradingview-widget-container,
+        .tv-fullscreen-container .tradingview-widget-container__widget {
+          height: 100vh !important;
+          width: 100vw !important;
         }
       `}</style>
       <div 
