@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import Strategies from "@/pages/strategies";
 import Analytics from "@/pages/analytics";
 import TradeHistory from "@/pages/trade-history";
+import BrokerIntegration from "@/pages/broker-integration";
 import { useAuth } from "@/hooks/useAuth";
 
 function Router() {
@@ -26,6 +27,7 @@ function Router() {
           <Route path="/strategies" component={Strategies} />
           <Route path="/analytics" component={Analytics} />
           <Route path="/trade-history" component={TradeHistory} />
+          <Route path="/broker-integration" component={BrokerIntegration} />
         </>
       )}
       <Route component={NotFound} />

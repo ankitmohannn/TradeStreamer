@@ -22,6 +22,7 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
     { href: "/strategies", label: "Strategies" },
     { href: "/analytics", label: "Analytics" },
     { href: "/trade-history", label: "Trade History" },
+    { href: "/broker-integration", label: "Broker Setup" },
   ];
 
   return (

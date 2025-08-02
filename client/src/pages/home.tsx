@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import type { User } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target } from "lucide-react";
+import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key } from "lucide-react";
 import Header from "@/components/header";
 
 export default function Home() {
@@ -85,7 +85,7 @@ export default function Home() {
         </div>
 
         {/* Main Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
           <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
             <a href="/dashboard" className="block">
               <CardContent className="p-6 text-center">
@@ -149,6 +149,23 @@ export default function Home() {
                 </p>
                 <Button variant="outline" className="w-full">
                   View History
+                </Button>
+              </CardContent>
+            </a>
+          </Card>
+
+          <Card className="border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+            <a href="/broker-integration" className="block">
+              <CardContent className="p-6 text-center">
+                <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Key className="h-8 w-8 text-indigo-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Broker Setup</h3>
+                <p className="text-sm text-slate-600 mb-4">
+                  Connect your Dhan, Groww, or other broker accounts for live trading
+                </p>
+                <Button variant="outline" className="w-full">
+                  Setup Brokers
                 </Button>
               </CardContent>
             </a>
