@@ -458,7 +458,7 @@ export default function Strategies() {
                             <div>
                               <Label className="text-sm font-medium text-slate-700">Created</Label>
                               <p className="text-sm text-slate-600 mt-1">
-                                {new Date(strategy.createdAt).toLocaleDateString()}
+                                {strategy.createdAt ? new Date(strategy.createdAt).toLocaleDateString() : 'N/A'}
                               </p>
                             </div>
                             <div className="flex space-x-2 pt-4">
@@ -547,99 +547,271 @@ export default function Strategies() {
                   </CardContent>
                 </Card>
 
-                {/* Backtest Results */}
+                {/* Performance Tab */}
                 {backtestResults && (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center space-x-2">
                         <TrendingUp className="h-5 w-5" />
-                        <span>Backtest Results</span>
+                        <span>Performance Analysis</span>
                         <Badge variant={parseFloat(backtestResults.netProfit) >= 0 ? "default" : "destructive"}>
                           {parseFloat(backtestResults.netProfit) >= 0 ? "Profitable" : "Loss"}
                         </Badge>
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-slate-50 p-3 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <DollarSign className="h-4 w-4 text-green-600" />
-                            <span className="text-sm font-medium text-slate-700">Net Profit</span>
-                          </div>
-                          <p className={`text-lg font-semibold ${
-                            parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
-                          }`}>
-                            ₹{Math.abs(parseFloat(backtestResults.netProfit)).toLocaleString()}
-                          </p>
-                        </div>
-                        <div className="bg-slate-50 p-3 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <Percent className="h-4 w-4 text-blue-600" />
-                            <span className="text-sm font-medium text-slate-700">Win Rate</span>
-                          </div>
-                          <p className="text-lg font-semibold text-blue-600">{backtestResults.winRate}%</p>
-                        </div>
-                        <div className="bg-slate-50 p-3 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <Activity className="h-4 w-4 text-purple-600" />
-                            <span className="text-sm font-medium text-slate-700">Total Trades</span>
-                          </div>
-                          <p className="text-lg font-semibold text-purple-600">{backtestResults.totalTrades}</p>
-                        </div>
-                        <div className="bg-slate-50 p-3 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <TrendingDown className="h-4 w-4 text-red-600" />
-                            <span className="text-sm font-medium text-slate-700">Max Drawdown</span>
-                          </div>
-                          <p className="text-lg font-semibold text-red-600">{backtestResults.maxDrawdown}%</p>
-                        </div>
-                      </div>
-                      
-                      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                          <h4 className="font-medium text-slate-900 mb-3">Performance Metrics</h4>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Profit Factor:</span>
-                              <span className="font-medium">{backtestResults.profitFactor}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Sharpe Ratio:</span>
-                              <span className="font-medium">{backtestResults.sharpeRatio}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Average Trade:</span>
-                              <span className="font-medium">₹{Math.abs(parseFloat(backtestResults.avgTrade)).toLocaleString()}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Commission:</span>
-                              <span className="font-medium">₹{parseFloat(backtestResults.commission).toLocaleString()}</span>
-                            </div>
-                          </div>
-                        </div>
+                      <Tabs defaultValue="overview" className="w-full">
+                        <TabsList className="grid w-full grid-cols-3">
+                          <TabsTrigger value="overview">Overview</TabsTrigger>
+                          <TabsTrigger value="performance">Performance Graph</TabsTrigger>
+                          <TabsTrigger value="detailed">Detailed Stats</TabsTrigger>
+                        </TabsList>
                         
-                        <div>
-                          <h4 className="font-medium text-slate-900 mb-3">Trade Statistics</h4>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Winning Trades:</span>
-                              <span className="font-medium text-green-600">{backtestResults.winningTrades}</span>
+                        <TabsContent value="overview" className="space-y-4">
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="bg-slate-50 p-3 rounded-lg">
+                              <div className="flex items-center space-x-2">
+                                <DollarSign className="h-4 w-4 text-green-600" />
+                                <span className="text-sm font-medium text-slate-700">Net Profit</span>
+                              </div>
+                              <p className={`text-lg font-semibold ${
+                                parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
+                              }`}>
+                                ₹{Math.abs(parseFloat(backtestResults.netProfit)).toLocaleString()}
+                              </p>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Losing Trades:</span>
-                              <span className="font-medium text-red-600">{backtestResults.losingTrades}</span>
+                            <div className="bg-slate-50 p-3 rounded-lg">
+                              <div className="flex items-center space-x-2">
+                                <Percent className="h-4 w-4 text-blue-600" />
+                                <span className="text-sm font-medium text-slate-700">Win Rate</span>
+                              </div>
+                              <p className="text-lg font-semibold text-blue-600">{backtestResults.winRate}%</p>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Average Win:</span>
-                              <span className="font-medium text-green-600">₹{Math.abs(parseFloat(backtestResults.avgWin)).toLocaleString()}</span>
+                            <div className="bg-slate-50 p-3 rounded-lg">
+                              <div className="flex items-center space-x-2">
+                                <Activity className="h-4 w-4 text-purple-600" />
+                                <span className="text-sm font-medium text-slate-700">Total Trades</span>
+                              </div>
+                              <p className="text-lg font-semibold text-purple-600">{backtestResults.totalTrades}</p>
                             </div>
-                            <div className="flex justify-between">
-                              <span className="text-slate-600">Average Loss:</span>
-                              <span className="font-medium text-red-600">₹{Math.abs(parseFloat(backtestResults.avgLoss)).toLocaleString()}</span>
+                            <div className="bg-slate-50 p-3 rounded-lg">
+                              <div className="flex items-center space-x-2">
+                                <TrendingDown className="h-4 w-4 text-red-600" />
+                                <span className="text-sm font-medium text-slate-700">Max Drawdown</span>
+                              </div>
+                              <p className="text-lg font-semibold text-red-600">{backtestResults.maxDrawdown}%</p>
                             </div>
                           </div>
-                        </div>
-                      </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="bg-blue-50 p-4 rounded-lg">
+                              <h4 className="font-semibold text-blue-900 mb-2">Sharpe Ratio</h4>
+                              <p className="text-2xl font-bold text-blue-700">{backtestResults.sharpeRatio}</p>
+                              <p className="text-sm text-blue-600 mt-1">
+                                {parseFloat(backtestResults.sharpeRatio) > 1 ? 'Excellent' : 
+                                 parseFloat(backtestResults.sharpeRatio) > 0.5 ? 'Good' : 'Poor'} risk-adjusted return
+                              </p>
+                            </div>
+                            <div className="bg-green-50 p-4 rounded-lg">
+                              <h4 className="font-semibold text-green-900 mb-2">Profit Factor</h4>
+                              <p className="text-2xl font-bold text-green-700">{backtestResults.profitFactor}</p>
+                              <p className="text-sm text-green-600 mt-1">
+                                {parseFloat(backtestResults.profitFactor) > 1.5 ? 'Strong' : 
+                                 parseFloat(backtestResults.profitFactor) > 1 ? 'Profitable' : 'Losing'} strategy
+                              </p>
+                            </div>
+                            <div className="bg-purple-50 p-4 rounded-lg">
+                              <h4 className="font-semibold text-purple-900 mb-2">Avg Days/Trade</h4>
+                              <p className="text-2xl font-bold text-purple-700">{backtestResults.avgDaysPerTrade}</p>
+                              <p className="text-sm text-purple-600 mt-1">Average holding period</p>
+                            </div>
+                          </div>
+                        </TabsContent>
+                        
+                        <TabsContent value="performance" className="space-y-4">
+                          <div className="bg-slate-50 p-6 rounded-lg">
+                            <h4 className="font-semibold text-slate-900 mb-4">Equity Curve</h4>
+                            <div className="h-64 flex items-center justify-center bg-white rounded border">
+                              <div className="text-center">
+                                <BarChart3 className="h-12 w-12 text-slate-400 mx-auto mb-2" />
+                                <p className="text-slate-600">Performance chart visualization</p>
+                                <p className="text-sm text-slate-500 mt-1">
+                                  Historical performance data for {backtestResults.strategyName}
+                                </p>
+                                <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
+                                  <div>
+                                    <p className="text-slate-500">Starting Capital</p>
+                                    <p className="font-semibold">₹1,00,000</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-slate-500">Final Value</p>
+                                    <p className={`font-semibold ${
+                                      parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
+                                    }`}>
+                                      ₹{(100000 + parseFloat(backtestResults.netProfit)).toLocaleString()}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-slate-500">Return %</p>
+                                    <p className={`font-semibold ${
+                                      parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
+                                    }`}>
+                                      {(parseFloat(backtestResults.netProfit) / 100000 * 100).toFixed(2)}%
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="bg-white p-4 rounded-lg border">
+                              <h5 className="font-semibold text-slate-900 mb-3">Monthly Returns Distribution</h5>
+                              <div className="h-32 flex items-center justify-center bg-slate-50 rounded">
+                                <div className="text-center">
+                                  <BarChart3 className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                                  <p className="text-sm text-slate-600">Returns histogram</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="bg-white p-4 rounded-lg border">
+                              <h5 className="font-semibold text-slate-900 mb-3">Drawdown Analysis</h5>
+                              <div className="h-32 flex items-center justify-center bg-slate-50 rounded">
+                                <div className="text-center">
+                                  <TrendingDown className="h-8 w-8 text-red-400 mx-auto mb-2" />
+                                  <p className="text-sm text-slate-600">Drawdown periods</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </TabsContent>
+                        
+                        <TabsContent value="detailed" className="space-y-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div>
+                              <h4 className="font-medium text-slate-900 mb-3">Performance Metrics</h4>
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Net Profit:</span>
+                                  <span className={`font-medium ${
+                                    parseFloat(backtestResults.netProfit) >= 0 ? 'text-green-600' : 'text-red-600'
+                                  }`}>
+                                    ₹{Math.abs(parseFloat(backtestResults.netProfit)).toLocaleString()}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Gross Profit:</span>
+                                  <span className="font-medium text-green-600">₹{parseFloat(backtestResults.grossProfit).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Gross Loss:</span>
+                                  <span className="font-medium text-red-600">₹{parseFloat(backtestResults.grossLoss).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Profit Factor:</span>
+                                  <span className="font-medium">{backtestResults.profitFactor}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Sharpe Ratio:</span>
+                                  <span className="font-medium">{backtestResults.sharpeRatio}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Max Drawdown:</span>
+                                  <span className="font-medium text-red-600">{backtestResults.maxDrawdown}%</span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-medium text-slate-900 mb-3">Trade Statistics</h4>
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Total Trades:</span>
+                                  <span className="font-medium">{backtestResults.totalTrades}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Winning Trades:</span>
+                                  <span className="font-medium text-green-600">{backtestResults.winningTrades}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Losing Trades:</span>
+                                  <span className="font-medium text-red-600">{backtestResults.losingTrades}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Win Rate:</span>
+                                  <span className="font-medium text-blue-600">{backtestResults.winRate}%</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Average Trade:</span>
+                                  <span className="font-medium">₹{Math.abs(parseFloat(backtestResults.avgTrade)).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Best Trade:</span>
+                                  <span className="font-medium text-green-600">₹{parseFloat(backtestResults.maxWin).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Worst Trade:</span>
+                                  <span className="font-medium text-red-600">-₹{parseFloat(backtestResults.maxLoss).toLocaleString()}</span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-medium text-slate-900 mb-3">Win/Loss Analysis</h4>
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Average Win:</span>
+                                  <span className="font-medium text-green-600">₹{Math.abs(parseFloat(backtestResults.avgWin)).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Average Loss:</span>
+                                  <span className="font-medium text-red-600">₹{Math.abs(parseFloat(backtestResults.avgLoss)).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Win/Loss Ratio:</span>
+                                  <span className="font-medium">
+                                    {(parseFloat(backtestResults.avgWin) / parseFloat(backtestResults.avgLoss)).toFixed(2)}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Commission:</span>
+                                  <span className="font-medium">₹{parseFloat(backtestResults.commission).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Days in Market:</span>
+                                  <span className="font-medium">{backtestResults.totalDaysInMarket}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-slate-600">Avg Days/Trade:</span>
+                                  <span className="font-medium">{backtestResults.avgDaysPerTrade}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="bg-slate-50 p-4 rounded-lg">
+                            <h4 className="font-medium text-slate-900 mb-3">Strategy Information</h4>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                              <div>
+                                <span className="text-slate-600">Strategy:</span>
+                                <p className="font-medium">{backtestResults.strategyName}</p>
+                              </div>
+                              <div>
+                                <span className="text-slate-600">Symbol:</span>
+                                <p className="font-medium">{backtestResults.symbol}</p>
+                              </div>
+                              <div>
+                                <span className="text-slate-600">Timeframe:</span>
+                                <p className="font-medium">{backtestResults.timeframe}</p>
+                              </div>
+                              <div>
+                                <span className="text-slate-600">Period:</span>
+                                <p className="font-medium">{backtestResults.period}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </TabsContent>
+                      </Tabs>
                     </CardContent>
                   </Card>
                 )}
