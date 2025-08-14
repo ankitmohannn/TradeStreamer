@@ -680,26 +680,67 @@ export default function Strategies() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Chart Section */}
               <div className="lg:col-span-2 space-y-6">
+                {/* Asset Selection */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center space-x-2">
+                      <Target className="h-5 w-5" />
+                      <span>Select Asset</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
+                      {[
+                        { name: "NIFTY50", symbol: "NIFTY", color: "bg-blue-100 text-blue-800 hover:bg-blue-200", icon: "📈" },
+                        { name: "BANKNIFTY", symbol: "BANKNIFTY", color: "bg-green-100 text-green-800 hover:bg-green-200", icon: "🏦" },
+                        { name: "FINNIFTY", symbol: "FINNIFTY", color: "bg-purple-100 text-purple-800 hover:bg-purple-200", icon: "💰" },
+                        { name: "GOLD", symbol: "GOLD", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200", icon: "🏅" },
+                        { name: "CRUDEOIL", symbol: "CRUDEOIL", color: "bg-gray-100 text-gray-800 hover:bg-gray-200", icon: "🛢️" },
+                        { name: "BITCOIN", symbol: "BITCOIN", color: "bg-orange-100 text-orange-800 hover:bg-orange-200", icon: "₿" }
+                      ].map((asset) => (
+                        <Button
+                          key={asset.name}
+                          variant={selectedIndex === asset.name ? "default" : "outline"}
+                          className={`h-20 flex flex-col items-center justify-center space-y-1 transition-all hover:scale-105 ${
+                            selectedIndex === asset.name ? "ring-2 ring-primary shadow-lg" : asset.color
+                          }`}
+                          onClick={() => {
+                            setSelectedIndex(asset.name);
+                            setChartSymbol(asset.name);
+                            setAppliedStrategy(null);
+                            setBacktestResults(null);
+                          }}
+                          data-testid={`button-asset-${asset.name.toLowerCase()}`}
+                        >
+                          <span className="text-lg">{asset.icon}</span>
+                          <span className="text-xs font-medium">{asset.name}</span>
+                        </Button>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Chart Display */}
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="flex items-center space-x-2">
                         <BarChart3 className="h-5 w-5" />
-                        <span>Chart</span>
+                        <span>Chart - {selectedIndex}</span>
                       </CardTitle>
                       <div className="flex items-center space-x-2">
-                        <Label>Symbol:</Label>
-                        <Select value={chartSymbol} onValueChange={setChartSymbol}>
-                          <SelectTrigger className="w-40">
+                        <Label>Timeframe:</Label>
+                        <Select value={timeframe} onValueChange={setTimeframe}>
+                          <SelectTrigger className="w-32">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="NIFTY50">NIFTY 50</SelectItem>
-                            <SelectItem value="BANKNIFTY">BANK NIFTY</SelectItem>
-                            <SelectItem value="SENSEX">SENSEX</SelectItem>
-                            <SelectItem value="GOLD">GOLD</SelectItem>
-                            <SelectItem value="BITCOIN">BITCOIN</SelectItem>
-                            <SelectItem value="CRUDEOIL">CRUDE OIL</SelectItem>
+                            <SelectItem value="1m">1m</SelectItem>
+                            <SelectItem value="5m">5m</SelectItem>
+                            <SelectItem value="15m">15m</SelectItem>
+                            <SelectItem value="1h">1h</SelectItem>
+                            <SelectItem value="4h">4h</SelectItem>
+                            <SelectItem value="1d">1d</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1245,73 +1286,133 @@ export default function Strategies() {
                 )}
               </div>
 
-              {/* Backtest Controls */}
+              {/* Strategy Controls & Available Strategies */}
               <div className="lg:col-span-1 space-y-6">
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-2">
                       <Settings className="h-5 w-5" />
-                      <span>Backtest Settings</span>
+                      <span>Chart Strategies</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <Label htmlFor="strategySelect">Select Strategy</Label>
-                      <Select value={selectedStrategy} onValueChange={setSelectedStrategy}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choose strategy to test" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {strategies.map((strategy) => (
-                            <SelectItem key={strategy.id} value={strategy.id}>
-                              {strategy.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Label className="text-sm font-medium text-slate-700 mb-2 block">
+                        Available Strategies for {selectedIndex}
+                      </Label>
+                      <div className="space-y-2 max-h-60 overflow-y-auto">
+                        {strategies.length > 0 ? (
+                          strategies.map((strategy) => (
+                            <div
+                              key={strategy.id}
+                              className={`p-3 rounded-lg border cursor-pointer transition-all hover:bg-accent ${
+                                selectedStrategy === strategy.id
+                                  ? 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800 ring-1 ring-blue-100 dark:ring-blue-800'
+                                  : 'bg-card border-border hover:border-primary/50'
+                              }`}
+                              onClick={() => setSelectedStrategy(strategy.id)}
+                              data-testid={`card-strategy-${strategy.id}`}
+                            >
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <h4 className="font-medium text-sm text-foreground">{strategy.name}</h4>
+                                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                    {strategy.description || "No description"}
+                                  </p>
+                                </div>
+                                <div className="flex items-center space-x-1 ml-2">
+                                  <Badge variant="outline" className="text-xs">
+                                    {strategy.timeframe}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between mt-2">
+                                <Badge variant="secondary" className="text-xs">
+                                  {strategy.category}
+                                </Badge>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedStrategy(strategy.id);
+                                    handleRunBacktest();
+                                  }}
+                                  disabled={isBacktesting}
+                                  className="h-6 px-2"
+                                >
+                                  <Play className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-center py-6">
+                            <FileCode className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+                            <p className="text-sm text-muted-foreground">No strategies available</p>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              onClick={() => setActiveTab("editor")}
+                              className="mt-2"
+                            >
+                              <Plus className="h-3 w-3 mr-1" />
+                              Create Strategy
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    
-                    <div>
-                      <Label htmlFor="timeframeSelect">Timeframe</Label>
-                      <Select value={timeframe} onValueChange={setTimeframe}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1m">1 minute</SelectItem>
-                          <SelectItem value="5m">5 minutes</SelectItem>
-                          <SelectItem value="15m">15 minutes</SelectItem>
-                          <SelectItem value="1h">1 hour</SelectItem>
-                          <SelectItem value="4h">4 hours</SelectItem>
-                          <SelectItem value="1d">1 day</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    <Button
-                      onClick={handleRunBacktest}
-                      disabled={isBacktesting || !selectedStrategy}
-                      className="w-full"
-                    >
-                      {isBacktesting ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                          <span>Running Backtest...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-4 w-4 mr-2" />
-                          <span>Run Backtest</span>
-                        </>
-                      )}
-                    </Button>
                     
                     {selectedStrategy && (
-                      <div className="text-sm text-slate-600">
-                        <p>Strategy: {strategies.find(s => s.id === selectedStrategy)?.name}</p>
-                        <p>Symbol: {chartSymbol}</p>
-                        <p>Timeframe: {timeframe}</p>
-                      </div>
+                      <>
+                        <div className="border-t pt-4">
+                          <Label className="text-sm font-medium text-slate-700 mb-2 block">Backtest Settings</Label>
+                          <div className="space-y-3">
+                            <div>
+                              <Label htmlFor="timeframeSelect" className="text-xs">Timeframe</Label>
+                              <Select value={timeframe} onValueChange={setTimeframe}>
+                                <SelectTrigger className="h-8">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="1m">1 minute</SelectItem>
+                                  <SelectItem value="5m">5 minutes</SelectItem>
+                                  <SelectItem value="15m">15 minutes</SelectItem>
+                                  <SelectItem value="1h">1 hour</SelectItem>
+                                  <SelectItem value="4h">4 hours</SelectItem>
+                                  <SelectItem value="1d">1 day</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            
+                            <Button
+                              onClick={handleRunBacktest}
+                              disabled={isBacktesting || !selectedStrategy}
+                              className="w-full h-8 text-xs"
+                              size="sm"
+                            >
+                              {isBacktesting ? (
+                                <>
+                                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2" />
+                                  <span>Running...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Play className="h-3 w-3 mr-2" />
+                                  <span>Run Backtest</span>
+                                </>
+                              )}
+                            </Button>
+                            
+                            <div className="text-xs text-slate-600 space-y-1">
+                              <p>Strategy: {strategies.find(s => s.id === selectedStrategy)?.name}</p>
+                              <p>Asset: {selectedIndex}</p>
+                              <p>Timeframe: {timeframe}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
                     )}
                   </CardContent>
                 </Card>

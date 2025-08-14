@@ -81,3 +81,19 @@ The application is configured to work within the Replit environment with specifi
   - Search functionality for news articles
   - Market-focused news section on home page
 - **UI Components**: News cards with source, CPI data, timestamps, and responsive design
+
+### Chart Strategies Enhancement
+- **Multi-Asset Support**: Extended chart strategies section to support all trading assets (NIFTY50, BANKNIFTY, FINNIFTY, GOLD, CRUDEOIL, BITCOIN)
+- **Asset Selection**: Added visual asset selection buttons in backtesting tab for easy switching between different markets
+- **Strategy Display**: All user strategies now show for every selected asset, enabling comprehensive backtesting across all markets
+- **Improved UI**: Enhanced chart strategies panel with better strategy cards, asset-specific labeling, and streamlined backtesting controls
+
+### Subscription Management System
+- **Subscription Page**: Added comprehensive subscription management interface with three pricing tiers
+- **Pricing Plans**: 
+  - Monthly: ₹4,999
+  - 6-Month: ₹26,994 (10% discount from ₹29,994)
+  - Annual: ₹50,991 (15% discount from ₹59,988)
+- **Features**: Plan comparison table, FAQ section, responsive design with modern pricing cards
+- **Navigation**: Integrated subscription page into main application routing
+- **UI Components**: Interactive plan selection, feature comparison, and payment preparation interface
