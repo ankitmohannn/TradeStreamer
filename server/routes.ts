@@ -875,6 +875,109 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
     }
   });
 
+  // News API endpoint
+  app.get('/api/news', isAuthenticated, async (req: any, res) => {
+    try {
+      const { category = 'business', q: searchQuery } = req.query;
+      
+      // Mock news data for demonstration - in production, this would fetch from a real API
+      // Such as Alpha Vantage, NewsAPI, or RSS feeds
+      const mockNews = [
+        {
+          title: "Indian Stock Market Reaches New Heights Amid Economic Recovery",
+          description: "The Nifty 50 and Bank Nifty indices continue their upward trajectory as investors show confidence in the economic recovery. Banking sector leads gains with strong quarterly results.",
+          url: "#",
+          urlToImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          publishedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+          source: { name: "Economic Times" },
+          author: "Market Desk"
+        },
+        {
+          title: "Gold Prices Surge as Inflation Concerns Mount",
+          description: "Commodity markets see significant movement as gold reaches new monthly highs. Investors seek safe haven assets amid global economic uncertainty.",
+          url: "#",
+          urlToImage: "https://images.unsplash.com/photo-1610375461246-83df859d849d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          publishedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+          source: { name: "Bloomberg" },
+          author: "Commodities Team"
+        },
+        {
+          title: "Bitcoin Volatility Continues as Regulatory Clarity Emerges",
+          description: "Cryptocurrency markets experience high volatility following new regulatory announcements. Bitcoin shows resilience despite market uncertainty.",
+          url: "#",
+          urlToImage: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          publishedAt: new Date(Date.now() - 75 * 60 * 1000).toISOString(),
+          source: { name: "CoinDesk" },
+          author: "Crypto Analysis"
+        },
+        {
+          title: "Crude Oil Prices React to OPEC+ Production Decisions",
+          description: "Energy markets respond to latest OPEC+ meeting outcomes. Production cuts may influence global oil prices in coming months.",
+          url: "#",
+          urlToImage: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          publishedAt: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+          source: { name: "Reuters" },
+          author: "Energy Desk"
+        },
+        {
+          title: "Fintech Sector Drives Technology Stock Rally",
+          description: "Technology stocks lead market gains with fintech companies showing strong growth. Digital payment solutions continue expansion.",
+          url: "#",
+          urlToImage: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          publishedAt: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
+          source: { name: "TechCrunch" },
+          author: "Tech Reporter"
+        },
+        {
+          title: "Federal Reserve Policy Impacts on Emerging Markets",
+          description: "Emerging market currencies and bonds react to Federal Reserve policy signals. Capital flows show sensitivity to interest rate changes.",
+          url: "#",
+          urlToImage: "https://images.unsplash.com/photo-1561414927-6d86591d0c4f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          publishedAt: new Date(Date.now() - 240 * 60 * 1000).toISOString(),
+          source: { name: "Financial Times" },
+          author: "Markets Correspondent"
+        }
+      ];
+
+      // Filter by search query if provided
+      let filteredNews = mockNews;
+      if (searchQuery && typeof searchQuery === 'string') {
+        const query = searchQuery.toLowerCase();
+        filteredNews = mockNews.filter(article => 
+          article.title.toLowerCase().includes(query) ||
+          article.description.toLowerCase().includes(query)
+        );
+      }
+
+      // Filter by category (simulate different news for different categories)
+      if (category === 'technology') {
+        filteredNews = filteredNews.filter(article => 
+          article.title.includes('Technology') || 
+          article.title.includes('Fintech') || 
+          article.title.includes('Bitcoin')
+        );
+      } else if (category === 'general') {
+        // General news - all categories
+        filteredNews = mockNews;
+      }
+
+      const response = {
+        status: "ok",
+        totalResults: filteredNews.length,
+        articles: filteredNews
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error fetching news:", error);
+      res.status(500).json({ 
+        status: "error",
+        message: "Failed to fetch news",
+        articles: []
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

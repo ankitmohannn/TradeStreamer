@@ -37,6 +37,7 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
     { href: "/dashboard", label: "Trade Section" },
     { href: "/strategies", label: "Strategies" },
     { href: "/paper-trading", label: "Paper Trading" },
+    { href: "/news", label: "News" },
     { href: "/analytics", label: "Analytics" },
     { href: "/trade-history", label: "Trade History" },
     { href: "/broker-integration", label: "Broker Setup" },
