@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/header";
-import { Check, Crown, Star, Zap, Shield, Calendar, Users, TrendingUp } from "lucide-react";
+import { Check, Crown, Star, Zap, Shield, Calendar, Users, TrendingUp, AlertCircle, BookOpen, RefreshCw } from "lucide-react";
 
 export default function Subscription() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -305,6 +305,90 @@ export default function Subscription() {
                 <p className="text-muted-foreground text-sm">
                   Yes, you can cancel your subscription at any time. You'll continue to have access 
                   until the end of your current billing period.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Important Information Section */}
+        <div className="max-w-4xl mx-auto mb-8">
+          <Card className="modern-card bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200/50 dark:border-blue-800/50">
+            <CardContent className="p-6">
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center space-x-2 text-blue-600 dark:text-blue-400 mb-2">
+                  <AlertCircle className="h-5 w-5" />
+                  <span className="font-semibold">Important Information</span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Please read these important points about our service
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Educational Purpose */}
+                <div className="flex items-start space-x-3">
+                  <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-2 flex-shrink-0">
+                    <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-sm mb-1">Educational Platform</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      All strategies and tools are designed for educational and research purposes. 
+                      Results shown are simulated unless specifically marked as LIVE trading data.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Platform Access */}
+                <div className="flex items-start space-x-3">
+                  <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-2 flex-shrink-0">
+                    <Shield className="h-4 w-4 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-sm mb-1">Platform Access</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Your subscription provides access to platform features, tools, and educational content. 
+                      Trading decisions and market performance are your responsibility.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Service Guarantee */}
+                <div className="flex items-start space-x-3">
+                  <div className="bg-purple-100 dark:bg-purple-900/30 rounded-lg p-2 flex-shrink-0">
+                    <Zap className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-sm mb-1">Service Guarantee</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      We're committed to platform reliability. Refunds are available only for complete 
+                      service inaccessibility or unresolved technical issues lasting 7+ days.
+                    </p>
+                  </div>
+                </div>
+
+                {/* No Market Guarantee */}
+                <div className="flex items-start space-x-3">
+                  <div className="bg-amber-100 dark:bg-amber-900/30 rounded-lg p-2 flex-shrink-0">
+                    <RefreshCw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-sm mb-1">Market Risk Disclaimer</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Market performance and trading outcomes are inherent risks of investing. 
+                      Past results don't guarantee future performance or subscription refunds.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-blue-200/50 dark:border-blue-800/50">
+                <p className="text-center text-xs text-muted-foreground">
+                  By subscribing, you acknowledge understanding these terms. 
+                  <span className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer ml-1">
+                    View full terms & conditions
+                  </span>
                 </p>
               </div>
             </CardContent>

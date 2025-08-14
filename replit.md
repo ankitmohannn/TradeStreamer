@@ -104,3 +104,14 @@ The application is configured to work within the Replit environment with specifi
 - **Asset-Specific Strategies**: Clarified how strategies work with all assets (NIFTY50, BANKNIFTY, FINNIFTY, GOLD, CRUDEOIL, BITCOIN)
 - **Strategy Management**: All user strategies now display for every asset in Chart & Backtesting section
 - **Workflow Documentation**: Created comprehensive STRATEGY_WORKFLOW.md with step-by-step instructions
+
+### Enhanced Subscription Page with Legal Disclaimer
+- **Professional Disclaimer Section**: Added polished, catchy, and subtle disclaimer integrated into subscription page
+- **Visual Design**: Four-card grid layout with color-coded icons for different disclaimer aspects
+- **Key Elements**: 
+  - Educational platform notice with research-focused messaging
+  - Platform access clarification separating service from trading outcomes
+  - Service reliability guarantee with clear refund conditions
+  - Market risk disclaimer emphasizing inherent investment risks
+- **User Experience**: Positioned strategically after FAQ section, using gradient background and professional typography
+- **Legal Compliance**: Covers educational purpose, simulated results, platform access terms, and refund conditions
