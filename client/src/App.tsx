@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { useAuth } from "@/hooks/useAuth";
+import { useSebiCompliance } from "@/hooks/useSebiCompliance";
+import SebiComplianceModal from "@/components/sebi-compliance-modal";
 import { Suspense, lazy } from "react";
 
 // Lazy load all page components to prevent 404 errors
@@ -36,30 +38,39 @@ function PageLoader() {
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { showModal, handleSebiAcceptance } = useSebiCompliance();
 
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Switch>
-        {isLoading || !isAuthenticated ? (
-          <Route path="/" component={Landing} />
-        ) : (
-          <>
-            <Route path="/" component={Home} />
-            <Route path="/dashboard" component={Dashboard} />
-            <Route path="/strategies" component={Strategies} />
-            <Route path="/paper-trading" component={PaperTrading} />
-            <Route path="/analytics" component={Analytics} />
-            <Route path="/trade-history" component={TradeHistory} />
-            <Route path="/broker-integration" component={BrokerIntegration} />
-            <Route path="/news" component={News} />
-            <Route path="/subscription" component={Subscription} />
-            <Route path="/terms" component={Terms} />
-            <Route path="/privacy" component={Privacy} />
-          </>
-        )}
-        <Route component={NotFound} />
-      </Switch>
-    </Suspense>
+    <>
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          {isLoading || !isAuthenticated ? (
+            <Route path="/" component={Landing} />
+          ) : (
+            <>
+              <Route path="/" component={Home} />
+              <Route path="/dashboard" component={Dashboard} />
+              <Route path="/strategies" component={Strategies} />
+              <Route path="/paper-trading" component={PaperTrading} />
+              <Route path="/analytics" component={Analytics} />
+              <Route path="/trade-history" component={TradeHistory} />
+              <Route path="/broker-integration" component={BrokerIntegration} />
+              <Route path="/news" component={News} />
+              <Route path="/subscription" component={Subscription} />
+              <Route path="/terms" component={Terms} />
+              <Route path="/privacy" component={Privacy} />
+            </>
+          )}
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
+      
+      {/* SEBI Compliance Modal - Shows once after login */}
+      <SebiComplianceModal 
+        open={showModal} 
+        onAccept={handleSebiAcceptance} 
+      />
+    </>
   );
 }
 

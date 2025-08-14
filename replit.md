@@ -137,3 +137,12 @@ The application is configured to work within the Replit environment with specifi
   - Privacy page includes data collection, security standards, third-party policies, user rights, and regulatory compliance
 - **Subscription Page Cleanup**: Removed embedded legal sections from subscription page to maintain focus on pricing and plans
 - **User Experience**: Seamless access to legal documents through profile dropdown with FileText and Shield icons
+
+### SEBI Compliance Modal Implementation
+- **Mandatory Disclosure**: Added SEBI-required risk disclosure modal that appears once after user login
+- **Risk Statistics Display**: Shows official SEBI study findings including 90% trader loss rate and average ₹50,000 losses
+- **Compliance Requirements**: Modal requires checkbox acceptance of terms before allowing platform access
+- **User-Specific Tracking**: Uses localStorage with user ID to ensure modal shows only once per user
+- **Professional Design**: Color-coded risk sections with official SEBI source attribution and comprehensive formatting
+- **Authentication Integration**: Modal automatically appears after successful login for new users or those who haven't accepted terms
+- **Regulatory Compliance**: Meets SEBI mandates for derivatives trading platform disclosure requirements
