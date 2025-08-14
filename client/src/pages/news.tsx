@@ -31,6 +31,7 @@ interface NewsArticle {
     name: string;
   };
   author?: string;
+  cpiData?: string;
 }
 
 interface NewsResponse {
@@ -222,9 +223,16 @@ export default function News() {
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <Badge variant="outline" className="text-xs">
-                      {article.source.name}
-                    </Badge>
+                    <div className="flex items-center space-x-2">
+                      <Badge variant="outline" className="text-xs">
+                        {article.source.name}
+                      </Badge>
+                      {article.cpiData && (
+                        <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                          CPI: {article.cpiData}
+                        </Badge>
+                      )}
+                    </div>
                     <div className="flex items-center text-xs text-muted-foreground">
                       <Clock className="h-3 w-3 mr-1" />
                       {getTimeAgo(article.publishedAt)}

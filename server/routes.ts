@@ -890,7 +890,8 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
           urlToImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
           publishedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
           source: { name: "Economic Times" },
-          author: "Market Desk"
+          author: "Market Desk",
+          cpiData: "4.2%"
         },
         {
           title: "Gold Prices Surge as Inflation Concerns Mount",
@@ -899,7 +900,8 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
           urlToImage: "https://images.unsplash.com/photo-1610375461246-83df859d849d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
           publishedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
           source: { name: "Bloomberg" },
-          author: "Commodities Team"
+          author: "Commodities Team",
+          cpiData: "3.8%"
         },
         {
           title: "Bitcoin Volatility Continues as Regulatory Clarity Emerges",
@@ -908,7 +910,8 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
           urlToImage: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
           publishedAt: new Date(Date.now() - 75 * 60 * 1000).toISOString(),
           source: { name: "CoinDesk" },
-          author: "Crypto Analysis"
+          author: "Crypto Analysis",
+          cpiData: "4.1%"
         },
         {
           title: "Crude Oil Prices React to OPEC+ Production Decisions",
@@ -917,7 +920,8 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
           urlToImage: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
           publishedAt: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
           source: { name: "Reuters" },
-          author: "Energy Desk"
+          author: "Energy Desk",
+          cpiData: "3.9%"
         },
         {
           title: "Fintech Sector Drives Technology Stock Rally",
@@ -926,7 +930,8 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
           urlToImage: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
           publishedAt: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
           source: { name: "TechCrunch" },
-          author: "Tech Reporter"
+          author: "Tech Reporter",
+          cpiData: "4.0%"
         },
         {
           title: "Federal Reserve Policy Impacts on Emerging Markets",
@@ -935,7 +940,8 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
           urlToImage: "https://images.unsplash.com/photo-1561414927-6d86591d0c4f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
           publishedAt: new Date(Date.now() - 240 * 60 * 1000).toISOString(),
           source: { name: "Financial Times" },
-          author: "Markets Correspondent"
+          author: "Markets Correspondent",
+          cpiData: "3.7%"
         }
       ];
 
@@ -973,6 +979,62 @@ plotshape(sell_signal, title="Volume Breakdown Sell", style=shape.circle, locati
       res.status(500).json({ 
         status: "error",
         message: "Failed to fetch news",
+        articles: []
+      });
+    }
+  });
+
+  // Market-specific news endpoint for home page
+  app.get('/api/market-news', isAuthenticated, async (req: any, res) => {
+    try {
+      // Mock market-focused news data - only market and trading related news
+      const marketNews = [
+        {
+          title: "NIFTY 50 Hits Record High as Banking Sector Rallies",
+          description: "Indian markets surge with banking and IT sectors leading gains. Strong quarterly earnings drive investor confidence.",
+          publishedAt: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
+          source: { name: "Economic Times" },
+          cpiData: "4.2%",
+          category: "market"
+        },
+        {
+          title: "Bank NIFTY Options Show Bullish Sentiment",
+          description: "Options data indicates strong institutional buying in banking stocks with significant call buildup.",
+          publishedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+          source: { name: "Moneycontrol" },
+          cpiData: "4.0%",
+          category: "market"
+        },
+        {
+          title: "Gold Futures Rally on Inflation Hedge Demand",
+          description: "Commodity markets see increased demand for precious metals as inflation concerns persist.",
+          publishedAt: new Date(Date.now() - 75 * 60 * 1000).toISOString(),
+          source: { name: "Bloomberg" },
+          cpiData: "3.8%",
+          category: "market"
+        },
+        {
+          title: "FII Outflows Continue Despite Market Gains",
+          description: "Foreign institutional investors remain cautious while domestic funds show strong buying interest.",
+          publishedAt: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+          source: { name: "Business Standard" },
+          cpiData: "4.1%",
+          category: "market"
+        }
+      ];
+
+      const response = {
+        status: "ok",
+        totalResults: marketNews.length,
+        articles: marketNews
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error fetching market news:", error);
+      res.status(500).json({ 
+        status: "error",
+        message: "Failed to fetch market news",
         articles: []
       });
     }

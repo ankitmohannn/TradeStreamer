@@ -65,3 +65,19 @@ The platform features a built-in Pine Script editor with:
 - **Vite**: Modern build tool for frontend development and optimization
 
 The application is configured to work within the Replit environment with specific plugins for development experience enhancement and error handling.
+
+## Recent Changes (August 14, 2025)
+
+### News System Implementation
+- **News Page**: Added comprehensive news section with real-time market news display
+- **Navigation**: Integrated News link in top menu bar navigation
+- **API Endpoints**: 
+  - `/api/news` - General news with category filtering and search
+  - `/api/market-news` - Market-specific news for home page display
+- **Features**: 
+  - CPI data column display on news articles
+  - Real-time polling every minute for latest news
+  - Category filtering (Business, Technology, General)
+  - Search functionality for news articles
+  - Market-focused news section on home page
+- **UI Components**: News cards with source, CPI data, timestamps, and responsive design

@@ -9,7 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { useToast } from "@/hooks/use-toast";
-import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus, Terminal, TrendingDown, Bitcoin, DollarSign, Fuel, Newspaper } from "lucide-react";
+import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus, Terminal, TrendingDown, Bitcoin, DollarSign, Fuel, Newspaper, Clock, ExternalLink, ArrowRight } from "lucide-react";
 import Header from "@/components/header";
 
 export default function Home() {
@@ -40,6 +40,24 @@ export default function Home() {
     queryKey: ["/api/portfolio/stats"],
     enabled: isAuthenticated,
     refetchInterval: 30000, // Refresh every 30 seconds
+  });
+
+  // Fetch market news for home page
+  const { data: marketNewsData } = useQuery<{
+    status: string;
+    totalResults: number;
+    articles: Array<{
+      title: string;
+      description: string;
+      publishedAt: string;
+      source: { name: string };
+      cpiData?: string;
+      category: string;
+    }>;
+  }>({
+    queryKey: ["/api/market-news"],
+    enabled: isAuthenticated,
+    refetchInterval: 60000, // Refresh every minute
   });
 
   // Toggle strategy active status
@@ -386,8 +404,72 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Features Overview */}
+        {/* Market News and Updates */}
         <div className="mt-12">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold text-foreground">Market News & Updates</h2>
+            <Button asChild variant="outline" size="sm" className="hover-lift transition-smooth">
+              <a href="/news" className="flex items-center space-x-2">
+                <span>View All News</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+            {marketNewsData?.articles?.slice(0, 4).map((article, index) => (
+              <Card key={index} className="modern-card hover-lift transition-smooth">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div className="flex items-center space-x-2">
+                      <Badge variant="outline" className="text-xs">
+                        {article.source.name}
+                      </Badge>
+                      {article.cpiData && (
+                        <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                          CPI: {article.cpiData}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3 mr-1" />
+                      {(() => {
+                        try {
+                          const date = new Date(article.publishedAt);
+                          const now = new Date();
+                          const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+                          
+                          if (diffInMinutes < 1) return "Just now";
+                          if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+                          if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
+                          return `${Math.floor(diffInMinutes / 1440)}d ago`;
+                        } catch {
+                          return "Recently";
+                        }
+                      })()}
+                    </div>
+                  </div>
+                  <h3 className="font-semibold text-sm leading-tight mb-2 line-clamp-2 text-foreground">
+                    {article.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
+                    {article.description}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="text-xs">
+                      Market Update
+                    </Badge>
+                    <Button size="sm" variant="ghost" className="text-primary hover:bg-primary/10 p-1 h-auto">
+                      <ExternalLink className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        {/* Features Overview */}
+        <div className="mt-8">
           <h2 className="text-2xl font-bold text-foreground mb-6">Platform Features</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="modern-card hover-lift transition-smooth">
