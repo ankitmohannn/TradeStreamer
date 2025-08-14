@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/header";
-import { Check, Crown, Star, Zap, Shield, Calendar, Users, TrendingUp, AlertCircle, BookOpen, RefreshCw, Lock, Eye, Database, UserCheck } from "lucide-react";
+import { Check, Crown, Star, Zap, Shield, Calendar, TrendingUp, AlertCircle, BookOpen, RefreshCw } from "lucide-react";
 
 export default function Subscription() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -388,107 +388,6 @@ export default function Subscription() {
                   By subscribing, you acknowledge understanding these terms. 
                   <span className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer ml-1">
                     View full terms & conditions
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Privacy Policy Section */}
-        <div className="max-w-4xl mx-auto mb-8">
-          <Card className="modern-card bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-emerald-950/20 dark:to-teal-950/20 border-emerald-200/50 dark:border-emerald-800/50">
-            <CardContent className="p-6">
-              <div className="text-center mb-6">
-                <div className="inline-flex items-center space-x-2 text-emerald-600 dark:text-emerald-400 mb-2">
-                  <Lock className="h-5 w-5" />
-                  <span className="font-semibold">Privacy & Security</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Your data security and privacy are our highest priorities
-                </p>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* Data Collection */}
-                <div className="flex items-start space-x-3">
-                  <div className="bg-emerald-100 dark:bg-emerald-900/30 rounded-lg p-2 flex-shrink-0">
-                    <Database className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-sm mb-1">Data Collection</h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      We collect only essential information: email address for account management, 
-                      usage analytics for service improvement, and optional user preferences. 
-                      All data collection is transparent and purpose-limited.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Security Measures */}
-                <div className="flex items-start space-x-3">
-                  <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-2 flex-shrink-0">
-                    <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-sm mb-1">Security Standards</h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      We never store broker credentials or sensitive financial data. 
-                      API keys remain under your complete control and are encrypted using 
-                      industry-standard AES-256 encryption at rest and in transit.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Third-Party Policy */}
-                <div className="flex items-start space-x-3">
-                  <div className="bg-red-100 dark:bg-red-900/30 rounded-lg p-2 flex-shrink-0">
-                    <Eye className="h-4 w-4 text-red-600 dark:text-red-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-sm mb-1">No Data Sale Policy</h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Your personal and trading data is never sold, shared, or monetized 
-                      with third parties. We operate under strict data minimization 
-                      principles and maintain complete transparency about data usage.
-                    </p>
-                  </div>
-                </div>
-
-                {/* User Rights */}
-                <div className="flex items-start space-x-3">
-                  <div className="bg-purple-100 dark:bg-purple-900/30 rounded-lg p-2 flex-shrink-0">
-                    <UserCheck className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-sm mb-1">Your Data Rights</h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      You maintain full control: request complete data export, 
-                      permanent account deletion, or modification of collected information. 
-                      Cookies are used exclusively for session management and anonymous analytics.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-emerald-200/50 dark:border-emerald-800/50">
-                <div className="bg-emerald-50 dark:bg-emerald-950/30 rounded-lg p-4">
-                  <h4 className="font-medium text-sm text-emerald-800 dark:text-emerald-300 mb-2">
-                    GDPR & CCPA Compliance
-                  </h4>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-400 leading-relaxed">
-                    We comply with international privacy regulations including GDPR and CCPA. 
-                    Data processing occurs only with explicit consent for legitimate business purposes. 
-                    Contact our privacy team for data requests, concerns, or to exercise your rights.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <p className="text-center text-xs text-muted-foreground">
-                  Privacy policy effective date: January 2025. 
-                  <span className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer ml-1">
-                    View detailed privacy policy
                   </span>
                 </p>
               </div>

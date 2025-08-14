@@ -127,3 +127,13 @@ The application is configured to work within the Replit environment with specifi
 - **Regulatory Compliance**: Full GDPR and CCPA compliance with explicit consent requirements
 - **Security Focus**: Industry-standard encryption, data minimization principles, and transparent cookie usage
 - **User Control**: Emphasizes user ownership of data and API keys with complete control mechanisms
+
+### Separate Legal Pages Implementation  
+- **Dedicated Routes**: Created separate `/terms` and `/privacy` routes for comprehensive legal content
+- **Navigation Integration**: Added Terms & Conditions and Privacy Policy items to user dropdown menu
+- **Professional Design**: Full-page legal documents with detailed sections, color-coded icons, and comprehensive coverage
+- **Legal Content**: 
+  - Terms page covers platform nature, liability limitations, service violations, and enforcement policies
+  - Privacy page includes data collection, security standards, third-party policies, user rights, and regulatory compliance
+- **Subscription Page Cleanup**: Removed embedded legal sections from subscription page to maintain focus on pricing and plans
+- **User Experience**: Seamless access to legal documents through profile dropdown with FileText and Shield icons

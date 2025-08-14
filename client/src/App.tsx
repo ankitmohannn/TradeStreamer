@@ -19,6 +19,8 @@ const BrokerIntegration = lazy(() => import("@/pages/broker-integration"));
 const PaperTrading = lazy(() => import("@/pages/paper-trading"));
 const News = lazy(() => import("@/pages/news"));
 const Subscription = lazy(() => import("@/pages/subscription"));
+const Terms = lazy(() => import("@/pages/terms"));
+const Privacy = lazy(() => import("@/pages/privacy"));
 
 // Loading component for lazy-loaded pages
 function PageLoader() {
@@ -51,6 +53,8 @@ function Router() {
             <Route path="/broker-integration" component={BrokerIntegration} />
             <Route path="/news" component={News} />
             <Route path="/subscription" component={Subscription} />
+            <Route path="/terms" component={Terms} />
+            <Route path="/privacy" component={Privacy} />
           </>
         )}
         <Route component={NotFound} />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User } from "@shared/schema";
-import { TrendingUp, Menu, ChevronDown, User as UserIcon, Settings, LogOut, Crown } from "lucide-react";
+import { TrendingUp, Menu, ChevronDown, User as UserIcon, Settings, LogOut, Crown, FileText, Shield } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -143,6 +143,18 @@ export default function Header({ currentPage, sidebarOpen, onSidebarToggle }: He
               <DropdownMenuItem onClick={() => window.location.href = '/subscription'} className="cursor-pointer transition-smooth hover:bg-gradient-to-r hover:from-purple-50 hover:to-yellow-50 dark:hover:from-purple-950 dark:hover:to-yellow-950">
                 <Crown className="w-4 h-4 mr-2" />
                 Subscription Plans
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem onClick={() => window.location.href = '/terms'} className="cursor-pointer transition-smooth hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 dark:hover:from-blue-950 dark:hover:to-indigo-950">
+                <FileText className="w-4 h-4 mr-2" />
+                Terms & Conditions
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => window.location.href = '/privacy'} className="cursor-pointer transition-smooth hover:bg-gradient-to-r hover:from-emerald-50 hover:to-teal-50 dark:hover:from-emerald-950 dark:hover:to-teal-950">
+                <Shield className="w-4 h-4 mr-2" />
+                Privacy Policy
               </DropdownMenuItem>
               
               <DropdownMenuSeparator />
