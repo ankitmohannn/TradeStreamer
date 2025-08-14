@@ -41,38 +41,26 @@ export default function SebiComplianceModal({ open, onAccept }: SebiComplianceMo
         <div className="space-y-8 text-center">
           {/* Main Statistics */}
           <div className="space-y-6">
-            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                9 out of 10 individual traders
-              </h3>
-              <p className="text-muted-foreground">
-                in equity Futures and Options Segment, incurred net losses.
+            <div className="text-left">
+              <p className="text-muted-foreground mb-2">
+                9 out of 10 individual traders in equity Futures and Options Segment, incurred net losses.
               </p>
             </div>
 
-            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Average loss close to ₹50,000
-              </h3>
-              <p className="text-muted-foreground">
+            <div className="text-left">
+              <p className="text-muted-foreground mb-2">
                 On an average, loss makers registered net trading loss close to ₹50,000.
               </p>
             </div>
 
-            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Additional 28% transaction costs
-              </h3>
-              <p className="text-muted-foreground">
+            <div className="text-left">
+              <p className="text-muted-foreground mb-2">
                 Over and above the net trading losses incurred, loss makers expended an additional 28% of net trading losses as transaction costs.
               </p>
             </div>
 
-            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Profit makers pay 15% to 50% as costs
-              </h3>
-              <p className="text-muted-foreground">
+            <div className="text-left">
+              <p className="text-muted-foreground mb-2">
                 Those making net trading profits, incurred between 15% to 50% of such profits as transaction cost.
               </p>
             </div>
@@ -97,7 +85,7 @@ export default function SebiComplianceModal({ open, onAccept }: SebiComplianceMo
               />
               <label 
                 htmlFor="sebi-acceptance" 
-                className="text-sm font-medium text-foreground cursor-pointer leading-relaxed"
+                className="text-muted-foreground cursor-pointer leading-relaxed"
               >
                 I accept all the terms & conditions
               </label>
