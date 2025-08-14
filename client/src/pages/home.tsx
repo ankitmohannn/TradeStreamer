@@ -407,7 +407,7 @@ export default function Home() {
         {/* Market News and Updates */}
         <div className="mt-12">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-foreground">Market News & Updates</h2>
+            <h2 className="text-2xl font-bold text-foreground">Market</h2>
             <Button asChild variant="outline" size="sm" className="hover-lift transition-smooth">
               <a href="/news" className="flex items-center space-x-2">
                 <span>View All News</span>
