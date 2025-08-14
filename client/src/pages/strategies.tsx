@@ -1356,7 +1356,7 @@ export default function Strategies() {
                                 </div>
                               </div>
                             ))}
-                          </>)
+                          </>
                         ) : (
                           <div className="text-center py-6">
                             <FileCode className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
