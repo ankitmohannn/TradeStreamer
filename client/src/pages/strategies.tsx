@@ -709,6 +709,7 @@ export default function Strategies() {
                             setChartSymbol(asset.name);
                             setAppliedStrategy(null);
                             setBacktestResults(null);
+                            setSelectedStrategy(""); // Clear selected strategy when switching assets
                           }}
                           data-testid={`button-asset-${asset.name.toLowerCase()}`}
                         >
@@ -1298,7 +1299,7 @@ export default function Strategies() {
                   <CardContent className="space-y-4">
                     <div>
                       <Label className="text-sm font-medium text-slate-700 mb-2 block">
-                        Available Strategies for {selectedIndex}
+                        Available Strategies for {selectedIndex} ({strategies.length})
                       </Label>
                       <div className="space-y-2 max-h-60 overflow-y-auto">
                         {strategies.length > 0 ? (
