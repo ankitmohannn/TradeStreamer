@@ -28,7 +28,7 @@ export default function SebiComplianceModal({ open, onAccept }: SebiComplianceMo
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto p-8">
         <DialogHeader className="text-center mb-8">
           <div className="mx-auto mb-4">
-            <Scale className="h-12 w-12 text-red-600 dark:text-red-400 mx-auto" />
+            <Scale className="h-12 w-12 text-gray-600 dark:text-gray-400 mx-auto" />
           </div>
           <DialogTitle className="text-2xl font-bold text-foreground mb-2">
             Risk Disclosures on Derivatives
@@ -41,38 +41,38 @@ export default function SebiComplianceModal({ open, onAccept }: SebiComplianceMo
         <div className="space-y-8 text-center">
           {/* Main Statistics */}
           <div className="space-y-6">
-            <div className="border-l-4 border-red-500 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-red-800 dark:text-red-300 mb-2">
+            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 9 out of 10 individual traders
               </h3>
-              <p className="text-red-700 dark:text-red-400">
+              <p className="text-muted-foreground">
                 in equity Futures and Options Segment, incurred net losses.
               </p>
             </div>
 
-            <div className="border-l-4 border-orange-500 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-orange-800 dark:text-orange-300 mb-2">
+            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 Average loss close to ₹50,000
               </h3>
-              <p className="text-orange-700 dark:text-orange-400">
+              <p className="text-muted-foreground">
                 On an average, loss makers registered net trading loss close to ₹50,000.
               </p>
             </div>
 
-            <div className="border-l-4 border-purple-500 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-purple-800 dark:text-purple-300 mb-2">
+            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 Additional 28% transaction costs
               </h3>
-              <p className="text-purple-700 dark:text-purple-400">
+              <p className="text-muted-foreground">
                 Over and above the net trading losses incurred, loss makers expended an additional 28% of net trading losses as transaction costs.
               </p>
             </div>
 
-            <div className="border-l-4 border-blue-500 pl-6 text-left">
-              <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-300 mb-2">
+            <div className="border-l-4 border-gray-400 dark:border-gray-600 pl-6 text-left">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 Profit makers pay 15% to 50% as costs
               </h3>
-              <p className="text-blue-700 dark:text-blue-400">
+              <p className="text-muted-foreground">
                 Those making net trading profits, incurred between 15% to 50% of such profits as transaction cost.
               </p>
             </div>
