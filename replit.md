@@ -115,3 +115,15 @@ The application is configured to work within the Replit environment with specifi
   - Market risk disclaimer emphasizing inherent investment risks
 - **User Experience**: Positioned strategically after FAQ section, using gradient background and professional typography
 - **Legal Compliance**: Covers educational purpose, simulated results, platform access terms, and refund conditions
+
+### Air-Tight Privacy Policy Integration
+- **Comprehensive Privacy Section**: Added detailed, legally compliant privacy policy alongside disclaimer on subscription page
+- **Professional Design**: Emerald-themed gradient background with four-card grid layout and color-coded security icons
+- **Complete Coverage**: 
+  - Data collection transparency (email, analytics, preferences only)
+  - Security standards (AES-256 encryption, no broker credential storage)
+  - Strict no-data-sale policy with third-party protection guarantees
+  - User rights (data export, deletion, modification capabilities)
+- **Regulatory Compliance**: Full GDPR and CCPA compliance with explicit consent requirements
+- **Security Focus**: Industry-standard encryption, data minimization principles, and transparent cookie usage
+- **User Control**: Emphasizes user ownership of data and API keys with complete control mechanisms
