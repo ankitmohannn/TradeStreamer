@@ -95,5 +95,12 @@ The application is configured to work within the Replit environment with specifi
   - 6-Month: ₹26,994 (10% discount from ₹29,994)
   - Annual: ₹50,991 (15% discount from ₹59,988)
 - **Features**: Plan comparison table, FAQ section, responsive design with modern pricing cards
-- **Navigation**: Integrated subscription page into main application routing
+- **Navigation**: Integrated subscription page into main application routing and profile dropdown menu
+- **Profile Integration**: Added subscription plans link to user profile dropdown with Crown icon
 - **UI Components**: Interactive plan selection, feature comparison, and payment preparation interface
+
+### Strategy Creation and Management Workflow
+- **Strategy Creation Flow**: Documented complete workflow for creating strategies for specific indices
+- **Asset-Specific Strategies**: Clarified how strategies work with all assets (NIFTY50, BANKNIFTY, FINNIFTY, GOLD, CRUDEOIL, BITCOIN)
+- **Strategy Management**: All user strategies now display for every asset in Chart & Backtesting section
+- **Workflow Documentation**: Created comprehensive STRATEGY_WORKFLOW.md with step-by-step instructions

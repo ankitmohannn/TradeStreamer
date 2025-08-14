@@ -1302,54 +1302,66 @@ export default function Strategies() {
                       </Label>
                       <div className="space-y-2 max-h-60 overflow-y-auto">
                         {strategies.length > 0 ? (
-                          strategies.map((strategy) => (
-                            <div
-                              key={strategy.id}
-                              className={`p-3 rounded-lg border cursor-pointer transition-all hover:bg-accent ${
-                                selectedStrategy === strategy.id
-                                  ? 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800 ring-1 ring-blue-100 dark:ring-blue-800'
-                                  : 'bg-card border-border hover:border-primary/50'
-                              }`}
-                              onClick={() => setSelectedStrategy(strategy.id)}
-                              data-testid={`card-strategy-${strategy.id}`}
-                            >
-                              <div className="flex items-start justify-between">
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm text-foreground">{strategy.name}</h4>
-                                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                                    {strategy.description || "No description"}
-                                  </p>
-                                </div>
-                                <div className="flex items-center space-x-1 ml-2">
-                                  <Badge variant="outline" className="text-xs">
-                                    {strategy.timeframe}
-                                  </Badge>
-                                </div>
+                          <>
+                            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-3">
+                              <div className="flex items-center space-x-2 mb-1">
+                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                <span className="text-xs font-medium text-blue-700 dark:text-blue-300">All Strategies Available</span>
                               </div>
-                              <div className="flex items-center justify-between mt-2">
-                                <Badge variant="secondary" className="text-xs">
-                                  {strategy.category}
-                                </Badge>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedStrategy(strategy.id);
-                                    handleRunBacktest();
-                                  }}
-                                  disabled={isBacktesting}
-                                  className="h-6 px-2"
-                                >
-                                  <Play className="h-3 w-3" />
-                                </Button>
-                              </div>
+                              <p className="text-xs text-blue-600 dark:text-blue-400">
+                                Your complete strategy library works with {selectedIndex}. Select any strategy below to test it on this market.
+                              </p>
                             </div>
-                          ))
+                            {strategies.map((strategy) => (
+                              <div
+                                key={strategy.id}
+                                className={`p-3 rounded-lg border cursor-pointer transition-all hover:bg-accent ${
+                                  selectedStrategy === strategy.id
+                                    ? 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800 ring-1 ring-blue-100 dark:ring-blue-800'
+                                    : 'bg-card border-border hover:border-primary/50'
+                                }`}
+                                onClick={() => setSelectedStrategy(strategy.id)}
+                                data-testid={`card-strategy-${strategy.id}`}
+                              >
+                                <div className="flex items-start justify-between">
+                                  <div className="flex-1">
+                                    <h4 className="font-medium text-sm text-foreground">{strategy.name}</h4>
+                                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                      {strategy.description || "No description"}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center space-x-1 ml-2">
+                                    <Badge variant="outline" className="text-xs">
+                                      {strategy.timeframe}
+                                    </Badge>
+                                  </div>
+                                </div>
+                                <div className="flex items-center justify-between mt-2">
+                                  <Badge variant="secondary" className="text-xs">
+                                    {strategy.category}
+                                  </Badge>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedStrategy(strategy.id);
+                                      handleRunBacktest();
+                                    }}
+                                    disabled={isBacktesting}
+                                    className="h-6 px-2"
+                                  >
+                                    <Play className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </>)
                         ) : (
                           <div className="text-center py-6">
                             <FileCode className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-                            <p className="text-sm text-muted-foreground">No strategies available</p>
+                            <p className="text-sm text-muted-foreground mb-1">No strategies created yet</p>
+                            <p className="text-xs text-muted-foreground mb-4">Create your first strategy to start trading on {selectedIndex}</p>
                             <Button 
                               size="sm" 
                               variant="outline" 
@@ -1359,6 +1371,15 @@ export default function Strategies() {
                               <Plus className="h-3 w-3 mr-1" />
                               Create Strategy
                             </Button>
+                            <div className="mt-4 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg text-left">
+                              <h4 className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">How to Create:</h4>
+                              <ol className="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                                <li>1. Click "Create Strategy" above</li>
+                                <li>2. Write your Pine Script code</li>
+                                <li>3. Save your strategy</li>
+                                <li>4. Return here to test it</li>
+                              </ol>
+                            </div>
                           </div>
                         )}
                       </div>
