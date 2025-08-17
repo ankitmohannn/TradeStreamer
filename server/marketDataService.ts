@@ -17,14 +17,14 @@ class MarketDataService {
   private updateInterval: NodeJS.Timeout | null = null;
   private readonly CACHE_DURATION = 5000; // 5 seconds
   
-  // Symbol mapping for different APIs
+  // Symbol mapping for different APIs - corrected symbols per user requirements
   private readonly symbolMapping = {
     'NIFTY50': { finnhub: 'NSE:NIFTY', yahoo: '^NSEI', polygon: 'I:NDX' },
     'BANKNIFTY': { finnhub: 'NSE:BANKNIFTY', yahoo: '^NSEBANK', polygon: 'I:BKX' },
     'SENSEX': { finnhub: 'NSE:SENSEX', yahoo: '^BSESN', polygon: 'I:BSE' },
-    'GOLD': { finnhub: 'OANDA:XAU_USD', yahoo: 'GC=F', polygon: 'C:XAUUSD' },
-    'BITCOIN': { finnhub: 'BINANCE:BTCUSDT', yahoo: 'BTC-USD', polygon: 'X:BTCUSD' },
-    'CRUDEOIL': { finnhub: 'OANDA:WTI_USD', yahoo: 'CL=F', polygon: 'C:USOIL' },
+    'GOLD': { finnhub: 'OANDA:XAU_USD', yahoo: 'XAUUSD=X', polygon: 'C:XAUUSD' }, // XAU/USD spot gold
+    'BITCOIN': { finnhub: 'BINANCE:BTCUSDT', yahoo: 'BTC-USD', polygon: 'X:BTCUSD' }, // BTC/USD 
+    'CRUDEOIL': { finnhub: 'MCX:CRUDEOIL', yahoo: 'CRUDEOIL1!', polygon: 'C:CRUDEOIL' }, // Indian Crude Oil Futures
     'FINNIFTY': { finnhub: 'NSE:FINNIFTY', yahoo: '^CNXFIN', polygon: 'I:FIN' }
   };
 
@@ -155,15 +155,15 @@ class MarketDataService {
   }
 
   private generateFallbackData(symbol: string): MarketPrice {
-    // Only use as absolute fallback with realistic base prices
+    // Only use as absolute fallback with realistic base prices for corrected symbols
     const basePrices: Record<string, number> = {
-      'NIFTY50': 19650,
-      'BANKNIFTY': 45200,
-      'SENSEX': 65800,
-      'GOLD': 2045,
-      'BITCOIN': 42000,
-      'CRUDEOIL': 73.5,
-      'FINNIFTY': 19800
+      'NIFTY50': 24600,
+      'BANKNIFTY': 55300,
+      'SENSEX': 80600,
+      'GOLD': 2685.50,      // XAU/USD spot gold (realistic current range)
+      'BITCOIN': 97500,     // BTC/USD (realistic current range)  
+      'CRUDEOIL': 6250,     // Indian Crude Oil Futures (INR per barrel)
+      'FINNIFTY': 23400
     };
     
     const basePrice = basePrices[symbol] || 19650;
