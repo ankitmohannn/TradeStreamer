@@ -3,12 +3,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState, useEffect } from "react";
-import { Play, BarChart3, TrendingUp, RefreshCw } from "lucide-react";
+import { Play, BarChart3, TrendingUp, RefreshCw, Monitor } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
 import TradingViewChart from "./tradingview-chart";
 import SignalChart, { TradingSignal } from "./signal-chart";
+import CustomTerminal from "./terminal/custom-terminal";
 import type { PineScript } from "@shared/schema";
 
 interface ChartAreaProps {
@@ -22,6 +23,7 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
   const [timeframe, setTimeframe] = useState("15");
   const [activeIndicators, setActiveIndicators] = useState<string[]>([]);
   const [useSignalChart, setUseSignalChart] = useState(false);
+  const [useCustomTerminal, setUseCustomTerminal] = useState(false);
   const [signals, setSignals] = useState<TradingSignal[]>([]);
   const [activeStrategies, setActiveStrategies] = useState<string[]>([]);
 
@@ -179,18 +181,36 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
             </div>
             <div className="flex items-center space-x-2">
               <Button
-                variant={useSignalChart ? "default" : "outline"}
+                variant={useCustomTerminal ? "default" : "outline"}
                 size="sm"
-                onClick={() => setUseSignalChart(!useSignalChart)}
+                onClick={() => {
+                  setUseCustomTerminal(!useCustomTerminal);
+                  if (!useCustomTerminal) {
+                    setUseSignalChart(false); // Disable signal chart when enabling terminal
+                  }
+                }}
                 className="flex items-center space-x-1"
+                data-testid="button-custom-terminal"
               >
-                {useSignalChart ? (
-                  <TrendingUp className="h-4 w-4" />
-                ) : (
-                  <BarChart3 className="h-4 w-4" />
-                )}
-                <span>{useSignalChart ? "Signal Chart" : "TradingView"}</span>
+                <Monitor className="h-4 w-4" />
+                <span>Custom Terminal</span>
               </Button>
+              
+              {!useCustomTerminal && (
+                <Button
+                  variant={useSignalChart ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setUseSignalChart(!useSignalChart)}
+                  className="flex items-center space-x-1"
+                >
+                  {useSignalChart ? (
+                    <TrendingUp className="h-4 w-4" />
+                  ) : (
+                    <BarChart3 className="h-4 w-4" />
+                  )}
+                  <span>{useSignalChart ? "Signal Chart" : "TradingView"}</span>
+                </Button>
+              )}
               <Select value={timeframe} onValueChange={setTimeframe}>
                 <SelectTrigger className="w-20">
                   <SelectValue />
@@ -208,7 +228,20 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
           </div>
           
           {/* Chart Container */}
-          {useSignalChart ? (
+          {useCustomTerminal ? (
+            <div className="h-[600px] w-full">
+              <CustomTerminal
+                selectedIndex={selectedIndex}
+                onOrderIntent={(order) => {
+                  console.log('Order intent from terminal:', order);
+                  toast({
+                    title: `${order.type} Order Received`,
+                    description: `${order.orderType} order for ${order.quantity} ${order.symbol}`,
+                  });
+                }}
+              />
+            </div>
+          ) : useSignalChart ? (
             <SignalChart 
               symbol={selectedIndex}
               interval={timeframe}
