@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState, useEffect } from "react";
-import { Play, BarChart3, TrendingUp } from "lucide-react";
+import { Play, BarChart3, TrendingUp, RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
@@ -43,11 +43,24 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
     price,
     change,
     changePercent,
-    lastUpdated 
+    lastUpdated,
+    refresh
   } = useMarketData({ 
     symbol: selectedIndex, 
     interval: 3000 // Update every 3 seconds for real-time experience
   });
+
+  // Force refresh when selectedIndex changes to ensure sync
+  useEffect(() => {
+    if (selectedIndex && refresh) {
+      // Small delay to ensure chart has also switched symbols
+      const timeoutId = setTimeout(() => {
+        refresh();
+      }, 500);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [selectedIndex, refresh]);
 
   const toggleIndicator = (indicator: string) => {
     setActiveIndicators(prev => 
@@ -136,6 +149,16 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
                     }`}>
                       {livePrice.change >= 0 ? '+' : ''}{livePrice.change.toFixed(2)} ({livePrice.changePercent >= 0 ? '+' : ''}{livePrice.changePercent.toFixed(2)}%)
                     </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => refresh && refresh()}
+                      className="h-8 w-8 p-0 hover:bg-slate-100"
+                      title="Refresh price data"
+                      data-testid="button-refresh-price"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                    </Button>
                   </>
                 ) : priceError ? (
                   <>

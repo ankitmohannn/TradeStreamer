@@ -28,8 +28,9 @@ export function useMarketData({ symbol, enabled = true, interval = 5000 }: UseMa
   const query = useQuery<MarketPrice>({
     queryKey: ['/api/live-price', symbolUpper],
     enabled,
-    staleTime: 3000, // Consider data stale after 3 seconds
-    refetchOnWindowFocus: false,
+    staleTime: 2000, // Consider data stale after 2 seconds for better sync
+    refetchOnWindowFocus: true, // Enable refetch on focus for consistency
+    refetchInterval: false, // Disable automatic refetch to prevent conflicts
     retry: (failureCount, error: any) => {
       if (error?.message?.includes('401') || error?.message?.includes('403')) {
         return false;
@@ -43,8 +44,10 @@ export function useMarketData({ symbol, enabled = true, interval = 5000 }: UseMa
     
     intervalRef.current = setInterval(() => {
       if (!document.hidden) {
-        queryClient.invalidateQueries({ 
-          queryKey: ['/api/live-price', symbolUpper] 
+        // Force refetch instead of just invalidating for better sync
+        queryClient.refetchQueries({ 
+          queryKey: ['/api/live-price', symbolUpper],
+          exact: true
         });
       }
     }, interval);
@@ -80,10 +83,11 @@ export function useMarketData({ symbol, enabled = true, interval = 5000 }: UseMa
     };
   }, [startPolling, stopPolling, enabled]);
 
-  // Force refresh function
+  // Force refresh function for manual sync
   const refresh = useCallback(() => {
-    queryClient.invalidateQueries({ 
-      queryKey: ['/api/live-price', symbolUpper] 
+    queryClient.refetchQueries({ 
+      queryKey: ['/api/live-price', symbolUpper],
+      exact: true
     });
   }, [queryClient, symbolUpper]);
 
