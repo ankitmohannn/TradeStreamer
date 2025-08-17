@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { useToast } from "@/hooks/use-toast";
+import { useMarketOverview } from "@/hooks/useMarketData";
 import { TrendingUp, BarChart3, Code, History, Settings, Zap, Shield, Target, Key, Play, Pause, Plus, Terminal, TrendingDown, Bitcoin, DollarSign, Fuel, Newspaper, Clock, ExternalLink, ArrowRight } from "lucide-react";
 import Header from "@/components/header";
 
@@ -59,6 +60,9 @@ export default function Home() {
     enabled: isAuthenticated,
     refetchInterval: 60000, // Refresh every minute
   });
+
+  // Use centralized market data for real-time overview
+  const { data: marketOverview, isLoading: marketLoading } = useMarketOverview();
 
   // Toggle strategy active status
   const toggleStrategyMutation = useMutation({
@@ -261,33 +265,68 @@ export default function Home() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border">
-                    <div>
-                      <p className="font-semibold text-slate-900">NIFTY 50</p>
-                      <p className="text-sm text-slate-600">NSE Index</p>
+                  {marketLoading ? (
+                    <div className="space-y-3">
+                      <div className="animate-pulse bg-gray-200 rounded-lg h-20"></div>
+                      <div className="animate-pulse bg-gray-200 rounded-lg h-20"></div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-bold text-lg">24,565.35</p>
-                      <div className="flex items-center">
-                        <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
-                        <span className="text-sm text-red-600 font-medium">-0.82% (-203pts)</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border">
-                    <div>
-                      <p className="font-semibold text-slate-900">SENSEX</p>
-                      <p className="text-sm text-slate-600">BSE Index</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-lg">80,600</p>
-                      <div className="flex items-center">
-                        <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
-                        <span className="text-sm text-red-600 font-medium">-0.72%</span>
-                      </div>
-                    </div>
-                  </div>
+                  ) : (
+                    <>
+                      {marketOverview?.find(item => item.symbol === 'NIFTY50') && (
+                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-gray-50 rounded-lg border">
+                          <div>
+                            <p className="font-semibold text-slate-900">NIFTY 50</p>
+                            <p className="text-sm text-slate-600">NSE Index</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-lg">₹{marketOverview.find(item => item.symbol === 'NIFTY50')?.price.toFixed(2)}</p>
+                            <div className="flex items-center">
+                              {(marketOverview.find(item => item.symbol === 'NIFTY50')?.changePercent || 0) >= 0 ? (
+                                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                              ) : (
+                                <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                              )}
+                              <span className={`text-sm font-medium ${
+                                (marketOverview.find(item => item.symbol === 'NIFTY50')?.changePercent || 0) >= 0 
+                                  ? 'text-green-600' 
+                                  : 'text-red-600'
+                              }`}>
+                                {(marketOverview.find(item => item.symbol === 'NIFTY50')?.changePercent || 0) >= 0 ? '+' : ''}
+                                {marketOverview.find(item => item.symbol === 'NIFTY50')?.changePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {marketOverview?.find(item => item.symbol === 'BANKNIFTY') && (
+                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-gray-50 rounded-lg border">
+                          <div>
+                            <p className="font-semibold text-slate-900">BANK NIFTY</p>
+                            <p className="text-sm text-slate-600">NSE Index</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-lg">₹{marketOverview.find(item => item.symbol === 'BANKNIFTY')?.price.toFixed(2)}</p>
+                            <div className="flex items-center">
+                              {(marketOverview.find(item => item.symbol === 'BANKNIFTY')?.changePercent || 0) >= 0 ? (
+                                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                              ) : (
+                                <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                              )}
+                              <span className={`text-sm font-medium ${
+                                (marketOverview.find(item => item.symbol === 'BANKNIFTY')?.changePercent || 0) >= 0 
+                                  ? 'text-green-600' 
+                                  : 'text-red-600'
+                              }`}>
+                                {(marketOverview.find(item => item.symbol === 'BANKNIFTY')?.changePercent || 0) >= 0 ? '+' : ''}
+                                {marketOverview.find(item => item.symbol === 'BANKNIFTY')?.changePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
                 
                 <div className="bg-amber-50 p-3 rounded-lg border border-amber-200">
@@ -311,47 +350,96 @@ export default function Home() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border">
-                    <div>
-                      <p className="font-semibold text-slate-900">Bitcoin</p>
-                      <p className="text-sm text-slate-600">BTC/USD</p>
+                  {marketLoading ? (
+                    <div className="space-y-3">
+                      <div className="animate-pulse bg-gray-200 rounded-lg h-20"></div>
+                      <div className="animate-pulse bg-gray-200 rounded-lg h-20"></div>
+                      <div className="animate-pulse bg-gray-200 rounded-lg h-20"></div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-bold text-lg">$98,000+</p>
-                      <div className="flex items-center">
-                        <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
-                        <span className="text-sm text-green-600 font-medium">Near $100K</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border">
-                    <div>
-                      <p className="font-semibold text-slate-900">Gold</p>
-                      <p className="text-sm text-slate-600">XAU/USD</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-lg">Above 50MA</p>
-                      <div className="flex items-center">
-                        <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
-                        <span className="text-sm text-green-600 font-medium">Bullish Setup</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border">
-                    <div>
-                      <p className="font-semibold text-slate-900">Crude Oil</p>
-                      <p className="text-sm text-slate-600">WTI/Bbl</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-lg">$67.28</p>
-                      <div className="flex items-center">
-                        <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
-                        <span className="text-sm text-red-600 font-medium">-3.00%</span>
-                      </div>
-                    </div>
-                  </div>
+                  ) : (
+                    <>
+                      {marketOverview?.find(item => item.symbol === 'BITCOIN') && (
+                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-gray-50 rounded-lg border">
+                          <div>
+                            <p className="font-semibold text-slate-900">Bitcoin</p>
+                            <p className="text-sm text-slate-600">BTC/USD</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-lg">${marketOverview.find(item => item.symbol === 'BITCOIN')?.price.toFixed(0)}</p>
+                            <div className="flex items-center">
+                              {(marketOverview.find(item => item.symbol === 'BITCOIN')?.changePercent || 0) >= 0 ? (
+                                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                              ) : (
+                                <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                              )}
+                              <span className={`text-sm font-medium ${
+                                (marketOverview.find(item => item.symbol === 'BITCOIN')?.changePercent || 0) >= 0 
+                                  ? 'text-green-600' 
+                                  : 'text-red-600'
+                              }`}>
+                                {(marketOverview.find(item => item.symbol === 'BITCOIN')?.changePercent || 0) >= 0 ? '+' : ''}
+                                {marketOverview.find(item => item.symbol === 'BITCOIN')?.changePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {marketOverview?.find(item => item.symbol === 'GOLD') && (
+                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-gray-50 rounded-lg border">
+                          <div>
+                            <p className="font-semibold text-slate-900">Gold</p>
+                            <p className="text-sm text-slate-600">XAU/USD</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-lg">${marketOverview.find(item => item.symbol === 'GOLD')?.price.toFixed(2)}</p>
+                            <div className="flex items-center">
+                              {(marketOverview.find(item => item.symbol === 'GOLD')?.changePercent || 0) >= 0 ? (
+                                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                              ) : (
+                                <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                              )}
+                              <span className={`text-sm font-medium ${
+                                (marketOverview.find(item => item.symbol === 'GOLD')?.changePercent || 0) >= 0 
+                                  ? 'text-green-600' 
+                                  : 'text-red-600'
+                              }`}>
+                                {(marketOverview.find(item => item.symbol === 'GOLD')?.changePercent || 0) >= 0 ? '+' : ''}
+                                {marketOverview.find(item => item.symbol === 'GOLD')?.changePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {marketOverview?.find(item => item.symbol === 'CRUDEOIL') && (
+                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-gray-50 rounded-lg border">
+                          <div>
+                            <p className="font-semibold text-slate-900">Crude Oil</p>
+                            <p className="text-sm text-slate-600">WTI/Bbl</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-lg">${marketOverview.find(item => item.symbol === 'CRUDEOIL')?.price.toFixed(2)}</p>
+                            <div className="flex items-center">
+                              {(marketOverview.find(item => item.symbol === 'CRUDEOIL')?.changePercent || 0) >= 0 ? (
+                                <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+                              ) : (
+                                <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+                              )}
+                              <span className={`text-sm font-medium ${
+                                (marketOverview.find(item => item.symbol === 'CRUDEOIL')?.changePercent || 0) >= 0 
+                                  ? 'text-green-600' 
+                                  : 'text-red-600'
+                              }`}>
+                                {(marketOverview.find(item => item.symbol === 'CRUDEOIL')?.changePercent || 0) >= 0 ? '+' : ''}
+                                {marketOverview.find(item => item.symbol === 'CRUDEOIL')?.changePercent.toFixed(2)}%
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
                 
                 <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">

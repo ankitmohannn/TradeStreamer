@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useMarketData } from "@/hooks/useMarketData";
 import { ArrowUp, ArrowDown, X, Activity, Zap, TrendingUp, TrendingDown } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { signalProcessor, type TradingSignal } from "@/lib/signal-processor";
@@ -25,6 +26,12 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   const [liveSignals, setLiveSignals] = useState<TradingSignal[]>([]);
   const [liveTrades, setLiveTrades] = useState<any[]>([]);
   const signalProcessorActive = true; // Always active - no toggle needed
+
+  // Get real-time market data for current index
+  const { price: currentPrice, isLoading: priceLoading } = useMarketData({ 
+    symbol: selectedIndex, 
+    interval: 3000 
+  });
 
   // Fetch active positions and trades
   const { data: positions = [] } = useQuery<Position[]>({
@@ -83,14 +90,14 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   });
 
   const handleOptionTrade = (optionType: "CALL" | "PUT") => {
-    const currentPrice = 19845.50; // This would come from real-time data
+    const livePrice = currentPrice || 0; // Use real-time price from market data
     const defaultQuantity = 1; // Default quantity for option trades
     
     createTradeMutation.mutate({
       symbol: `${selectedIndex}_${optionType}`,
       side: "BUY",
       quantity: defaultQuantity,
-      entryPrice: currentPrice.toString(),
+      entryPrice: livePrice.toString(),
       broker: selectedBroker,
       status: "EXECUTED",
       source: "MANUAL"
@@ -100,9 +107,10 @@ export default function TradingPanel({ selectedIndex, selectedBroker }: TradingP
   // Exit trade mutation
   const exitTradeMutation = useMutation({
     mutationFn: async (tradeId: string) => {
+      const livePrice = currentPrice || 0; // Use real-time price from market data
       const response = await apiRequest("PATCH", `/api/trades/${tradeId}`, {
         status: "CLOSED",
-        exitPrice: "19845.50" // This would come from real-time data
+        exitPrice: livePrice.toString()
       });
       return response.json();
     },

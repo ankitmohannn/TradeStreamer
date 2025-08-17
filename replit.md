@@ -146,3 +146,13 @@ The application is configured to work within the Replit environment with specifi
 - **Professional Design**: Clean typography with gray-scale color scheme, no visual highlights, minimal design with symmetrical layout
 - **Authentication Integration**: Modal automatically appears after successful login for new users or those who haven't accepted terms
 - **Regulatory Compliance**: Meets SEBI mandates for derivatives trading platform disclosure requirements
+
+### Real-Time Market Data System (August 17, 2025)
+- **Centralized Data Service**: Implemented comprehensive market data service integrating external APIs for authentic price feeds
+- **Real-Time Updates**: All market data updates every 3-5 seconds with automatic polling and visibility-based optimization
+- **Consistent State Management**: Replaced all mock/random data with centralized React Query-based hooks ensuring data consistency
+- **Multi-Asset Support**: Live price feeds for NIFTY50, BANKNIFTY, FINNIFTY, GOLD, CRUDEOIL, and BITCOIN from authentic sources
+- **Performance Optimization**: Intelligent polling that pauses during tab invisibility and resumes on focus
+- **Error Handling**: Robust retry logic with exponential backoff and proper error states for API failures
+- **Component Integration**: Updated chart-area, trading-panel, home page, and all market display components to use centralized data
+- **Data Integrity**: Eliminated all hardcoded prices and mock data ensuring authentic market information throughout application

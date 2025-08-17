@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { Play, BarChart3, TrendingUp } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useMarketData } from "@/hooks/useMarketData";
 import TradingViewChart from "./tradingview-chart";
 import SignalChart, { TradingSignal } from "./signal-chart";
 import type { PineScript } from "@shared/schema";
@@ -14,13 +15,7 @@ interface ChartAreaProps {
   selectedIndex: string;
 }
 
-interface LivePrice {
-  symbol: string;
-  price: number;
-  change: number;
-  changePercent: number;
-  lastUpdated: string;
-}
+// Remove duplicate interface as it's now imported from useMarketData
 
 export default function ChartArea({ selectedIndex }: ChartAreaProps) {
   const { toast } = useToast();
@@ -40,23 +35,19 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
     },
   });
 
-  // Fetch live price data for current index
-  const { data: livePrice, isLoading: priceLoading, error: priceError } = useQuery<LivePrice>({
-    queryKey: ["/api/live-price", selectedIndex],
-    queryFn: async () => {
-      console.log(`Fetching live price for: ${selectedIndex}`);
-      const response = await fetch(`/api/live-price/${selectedIndex}`);
-      if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
-      const data = await response.json();
-      console.log('Live price data received:', data);
-      return data;
-    },
-    refetchInterval: 5000, // Update every 5 seconds
-    retry: 1,
+  // Use centralized market data hook for real-time price updates
+  const { 
+    data: livePrice, 
+    isLoading: priceLoading, 
+    isError: priceError,
+    price,
+    change,
+    changePercent,
+    lastUpdated 
+  } = useMarketData({ 
+    symbol: selectedIndex, 
+    interval: 3000 // Update every 3 seconds for real-time experience
   });
-
-  // Debug logging
-  console.log('Live price state:', { livePrice, priceLoading, priceError, selectedIndex });
 
   const toggleIndicator = (indicator: string) => {
     setActiveIndicators(prev => 

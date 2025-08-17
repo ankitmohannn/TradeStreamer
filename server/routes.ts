@@ -73,43 +73,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Live price endpoint
+  // Live price endpoint with real market data
   app.get('/api/live-price/:symbol', isAuthenticated, async (req: any, res) => {
     try {
       const { symbol } = req.params;
+      const { marketDataService } = await import('./marketDataService');
       
-      // Generate realistic live price data for each index
-      const generateLivePrice = (symbol: string) => {
-        const basePrices: Record<string, number> = {
-          'NIFTY50': 19800,
-          'BANKNIFTY': 45000,
-          'SENSEX': 65000,
-          'GOLD': 2050,
-          'BITCOIN': 42000,
-          'CRUDEOIL': 75
-        };
-        
-        const basePrice = basePrices[symbol.toUpperCase()] || 19800;
-        
-        // Generate small random movements (-1% to +1%)
-        const changePercent = (Math.random() - 0.5) * 2; // -1 to +1
-        const change = (basePrice * changePercent) / 100;
-        const currentPrice = basePrice + change;
-        
-        return {
-          symbol: symbol.toUpperCase(),
-          price: Math.round(currentPrice * 100) / 100,
-          change: Math.round(change * 100) / 100,
-          changePercent: Math.round(changePercent * 100) / 100,
-          lastUpdated: new Date().toISOString()
-        };
-      };
-      
-      const livePrice = generateLivePrice(symbol);
+      const livePrice = await marketDataService.getLivePrice(symbol);
       res.json(livePrice);
     } catch (error) {
       console.error("Error fetching live price:", error);
       res.status(500).json({ message: "Failed to fetch live price" });
+    }
+  });
+
+  // Market overview endpoint
+  app.get('/api/market/overview', isAuthenticated, async (req: any, res) => {
+    try {
+      const { marketDataService } = await import('./marketDataService');
+      const symbols = ['NIFTY50', 'BANKNIFTY', 'SENSEX', 'GOLD', 'BITCOIN', 'CRUDEOIL', 'FINNIFTY'];
+      
+      const marketData = await marketDataService.getMultiplePrices(symbols);
+      res.json({ 
+        indices: marketData,
+        lastUpdated: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error fetching market overview:", error);
+      res.status(500).json({ message: "Failed to fetch market overview" });
+    }
+  });
+
+  // Clear cache endpoint for debugging
+  app.post('/api/market/clear-cache', isAuthenticated, async (req: any, res) => {
+    try {
+      const { symbol } = req.body;
+      const { marketDataService } = await import('./marketDataService');
+      
+      marketDataService.clearCache(symbol);
+      res.json({ message: symbol ? `Cache cleared for ${symbol}` : 'All cache cleared' });
+    } catch (error) {
+      console.error("Error clearing cache:", error);
+      res.status(500).json({ message: "Failed to clear cache" });
     }
   });
 
