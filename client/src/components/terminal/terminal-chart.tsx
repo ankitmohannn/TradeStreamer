@@ -22,9 +22,10 @@ export default function TerminalChart({ symbol, data, onCrosshairMove }: Termina
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
-    // Create chart
-    const chart = createChart(chartContainerRef.current, {
-      layout: {
+    try {
+      // Create chart
+      const chart = createChart(chartContainerRef.current, {
+        layout: {
         background: { type: ColorType.Solid, color: theme === 'dark' ? '#1a1a1a' : '#ffffff' },
         textColor: theme === 'dark' ? '#d1d4dc' : '#333333',
       },
@@ -76,32 +77,47 @@ export default function TerminalChart({ symbol, data, onCrosshairMove }: Termina
 
     window.addEventListener('resize', handleResize);
 
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      if (chart) {
-        chart.remove();
-      }
-    };
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        if (chart) {
+          chart.remove();
+        }
+      };
+    } catch (error) {
+      console.error('Error creating chart:', error);
+    }
   }, [theme, onCrosshairMove]);
 
   // Update data when it changes
   useEffect(() => {
-    if (seriesRef.current && data.length > 0) {
-      seriesRef.current.setData(data);
+    try {
+      if (seriesRef.current && data.length > 0) {
+        seriesRef.current.setData(data);
+      }
+    } catch (error) {
+      console.error('Error updating chart data:', error);
     }
   }, [data]);
 
   // Update single bar (for real-time updates)
   const updateBar = (bar: CandlestickData) => {
-    if (seriesRef.current) {
-      seriesRef.current.update(bar);
+    try {
+      if (seriesRef.current) {
+        seriesRef.current.update(bar);
+      }
+    } catch (error) {
+      console.error('Error updating bar:', error);
     }
   };
 
   // Expose update method for parent component
   useEffect(() => {
-    if (chartRef.current) {
-      (chartRef.current as any).updateBar = updateBar;
+    try {
+      if (chartRef.current) {
+        (chartRef.current as any).updateBar = updateBar;
+      }
+    } catch (error) {
+      console.error('Error exposing update method:', error);
     }
   }, []);
 

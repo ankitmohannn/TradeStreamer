@@ -40,34 +40,84 @@ export const useTerminalStore = create<TerminalState & TerminalActions>()(
     (set, get) => ({
       ...initialState,
       
-      setSymbol: (symbol) => set({ symbol }),
+      setSymbol: (symbol) => {
+        try {
+          set({ symbol });
+        } catch (error) {
+          console.error('Error setting symbol:', error);
+        }
+      },
       
-      setTimeframe: (timeframe) => set({ timeframe }),
+      setTimeframe: (timeframe) => {
+        try {
+          set({ timeframe });
+        } catch (error) {
+          console.error('Error setting timeframe:', error);
+        }
+      },
       
-      setTheme: (theme) => set({ theme }),
+      setTheme: (theme) => {
+        try {
+          set({ theme });
+        } catch (error) {
+          console.error('Error setting theme:', error);
+        }
+      },
       
       addIndicator: (indicator) => {
-        const { indicators } = get();
-        if (!indicators.includes(indicator)) {
-          set({ indicators: [...indicators, indicator] });
+        try {
+          const { indicators } = get();
+          if (!indicators.includes(indicator)) {
+            set({ indicators: [...indicators, indicator] });
+          }
+        } catch (error) {
+          console.error('Error adding indicator:', error);
         }
       },
       
       removeIndicator: (indicator) => {
-        const { indicators } = get();
-        set({ indicators: indicators.filter(i => i !== indicator) });
+        try {
+          const { indicators } = get();
+          set({ indicators: indicators.filter(i => i !== indicator) });
+        } catch (error) {
+          console.error('Error removing indicator:', error);
+        }
       },
       
-      setDrawings: (drawings) => set({ drawings }),
+      setDrawings: (drawings) => {
+        try {
+          set({ drawings });
+        } catch (error) {
+          console.error('Error setting drawings:', error);
+        }
+      },
       
-      setConnected: (connected) => set({ isConnected: connected }),
+      setConnected: (connected) => {
+        try {
+          set({ isConnected: connected });
+        } catch (error) {
+          console.error('Error setting connection status:', error);
+        }
+      },
       
-      updatePrice: (price, volume) => set({ 
-        lastPrice: price, 
-        volume: volume || get().volume 
-      }),
+      updatePrice: (price, volume) => {
+        try {
+          set({ 
+            lastPrice: price, 
+            volume: volume || get().volume 
+          });
+        } catch (error) {
+          console.error('Error updating price:', error);
+        }
+      },
       
-      reset: () => set(initialState),
+      reset: () => {
+        try {
+          set(initialState);
+        } catch (error) {
+          console.error('Error resetting store:', error);
+        }
+      },
     }),
     {
       name: 'terminal-storage',
@@ -78,6 +128,11 @@ export const useTerminalStore = create<TerminalState & TerminalActions>()(
         indicators: state.indicators,
         drawings: state.drawings,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          console.log('Terminal storage rehydrated successfully');
+        }
+      },
     }
   )
 );

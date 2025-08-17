@@ -47,19 +47,28 @@ export default function CustomTerminal({ selectedIndex, onOrderIntent }: CustomT
 
   // Initialize historical data when symbol or timeframe changes
   useEffect(() => {
-    const historicalData = chartDataService.generateHistoricalData(selectedIndex, timeframe, 100);
-    setChartData(historicalData);
-    setConnected(true);
+    try {
+      const historicalData = chartDataService.generateHistoricalData(selectedIndex, timeframe, 100);
+      setChartData(historicalData);
+      setConnected(true);
+    } catch (error) {
+      console.error('Error generating historical data:', error);
+      setConnected(false);
+    }
   }, [selectedIndex, timeframe, setConnected]);
 
   // Update chart with real-time data
   useEffect(() => {
-    if (livePrice && chartData.length > 0) {
-      updatePrice(livePrice.price, livePrice.volume);
-      
-      // Update chart data with real-time price
-      const updatedData = chartDataService.updateLastBar(chartData, livePrice, timeframe);
-      setChartData(updatedData);
+    try {
+      if (livePrice && chartData.length > 0) {
+        updatePrice(livePrice.price, livePrice.volume);
+        
+        // Update chart data with real-time price
+        const updatedData = chartDataService.updateLastBar(chartData, livePrice, timeframe);
+        setChartData(updatedData);
+      }
+    } catch (error) {
+      console.error('Error updating chart data:', error);
     }
   }, [livePrice, chartData, timeframe, updatePrice]);
 
@@ -69,13 +78,22 @@ export default function CustomTerminal({ selectedIndex, onOrderIntent }: CustomT
   }, [priceError, priceLoading, setConnected]);
 
   const handleOrderIntent = (order: any) => {
-    toast({
-      title: `${order.type} Order Placed`,
-      description: `${order.orderType} order for ${order.quantity} ${order.symbol} at ${order.price || 'market price'}`,
-    });
-    
-    // Pass order to parent component
-    onOrderIntent?.(order);
+    try {
+      toast({
+        title: `${order.type} Order Placed`,
+        description: `${order.orderType} order for ${order.quantity} ${order.symbol} at ${order.price || 'market price'}`,
+      });
+      
+      // Pass order to parent component
+      onOrderIntent?.(order);
+    } catch (error) {
+      console.error('Error handling order intent:', error);
+      toast({
+        title: "Order Error",
+        description: "Failed to process order. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleAddIndicator = (indicator: string) => {
@@ -97,6 +115,29 @@ export default function CustomTerminal({ selectedIndex, onOrderIntent }: CustomT
     };
     return names[index] || index;
   };
+
+  // Early return with loading state if market data is not available
+  if (priceLoading) {
+    return (
+      <div className="h-full w-full flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+          <p className="text-slate-600 dark:text-slate-400">Loading terminal...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (priceError) {
+    return (
+      <div className="h-full w-full flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 dark:text-red-400 mb-2">Connection Error</p>
+          <p className="text-sm text-slate-500">Unable to load market data</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full w-full">

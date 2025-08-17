@@ -233,11 +233,15 @@ export default function ChartArea({ selectedIndex }: ChartAreaProps) {
               <CustomTerminal
                 selectedIndex={selectedIndex}
                 onOrderIntent={(order) => {
-                  console.log('Order intent from terminal:', order);
-                  toast({
-                    title: `${order.type} Order Received`,
-                    description: `${order.orderType} order for ${order.quantity} ${order.symbol}`,
-                  });
+                  try {
+                    console.log('Order intent from terminal:', order);
+                    toast({
+                      title: `${order.type} Order Received`,
+                      description: `${order.orderType} order for ${order.quantity} ${order.symbol}`,
+                    });
+                  } catch (error) {
+                    console.error('Error handling order intent:', error);
+                  }
                 }}
               />
             </div>
