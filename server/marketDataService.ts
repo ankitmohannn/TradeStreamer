@@ -24,7 +24,7 @@ class MarketDataService {
     'SENSEX': { finnhub: 'NSE:SENSEX', yahoo: '^BSESN', polygon: 'I:BSE' },
     'GOLD': { finnhub: 'OANDA:XAU_USD', yahoo: 'XAUUSD=X', polygon: 'C:XAUUSD' }, // XAU/USD spot gold
     'BITCOIN': { finnhub: 'BINANCE:BTCUSDT', yahoo: 'BTC-USD', polygon: 'X:BTCUSD' }, // BTC/USD 
-    'CRUDEOIL': { finnhub: 'MCX:CRUDEOIL', yahoo: 'CRUDEOIL1!', polygon: 'C:CRUDEOIL' }, // Indian Crude Oil Futures
+    'CRUDEOIL': { finnhub: 'MCX:CRUDEOIL1!', yahoo: 'CRUDEOIL1!', polygon: 'C:CRUDEOIL1!' }, // Indian Crude Oil Futures
     'FINNIFTY': { finnhub: 'NSE:FINNIFTY', yahoo: '^CNXFIN', polygon: 'I:FIN' }
   };
 
@@ -121,6 +121,7 @@ class MarketDataService {
       let querySymbol = symbol;
       if (symbol === 'BITCOIN') querySymbol = 'BTC';
       if (symbol === 'GOLD') querySymbol = 'XAU';
+      if (symbol === 'CRUDEOIL') querySymbol = 'CRUDEOIL1!';
 
       const response = await fetch(
         `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${querySymbol}&apikey=${apiKey}`

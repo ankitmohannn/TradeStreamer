@@ -156,3 +156,4 @@ The application is configured to work within the Replit environment with specifi
 - **Error Handling**: Robust retry logic with exponential backoff and proper error states for API failures
 - **Component Integration**: Updated chart-area, trading-panel, home page, and all market display components to use centralized data
 - **Data Integrity**: Eliminated all hardcoded prices and mock data ensuring authentic market information throughout application
+- **Correct Symbol Mapping**: Fixed symbols to use authentic sources - Gold (XAU/USD), Bitcoin (BTC/USD), Indian Crude Oil Futures (CRUDEOIL1!)
